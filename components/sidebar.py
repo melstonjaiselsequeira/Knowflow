@@ -4,7 +4,7 @@ Provides clean navigation across all 8 required application views along with dat
 """
 import streamlit as st
 from config import ASSETS_DIR
-from database.database import get_all_evaluations, get_all_questions
+from database.database import get_sidebar_stats
 from services.dataset_service import get_dataset_health_status
 
 NAVIGATION_ITEMS = [
@@ -69,9 +69,8 @@ def render_sidebar() -> str:
 
         # Quick System & Dataset Status Panel
         health = get_dataset_health_status()
-        evals = get_all_evaluations()
-        questions = get_all_questions()
-        pending_cnt = sum(1 for e in evals if e.get("review_status") == "Pending Review")
+        stats = get_sidebar_stats()
+        pending_cnt = stats["pending_reviews"]
 
         st.markdown(
             f"""
@@ -87,7 +86,7 @@ def render_sidebar() -> str:
                 </div>
                 <div style="font-size:0.8rem; color:#E2E8F0; margin-bottom:0.25rem; display:flex; justify-content:space-between;">
                     <span>Questions Active:</span>
-                    <span style="font-weight:600;">{len(questions)}</span>
+                    <span style="font-weight:600;">{stats['questions_count']}</span>
                 </div>
                 <div style="font-size:0.8rem; color:#E2E8F0; margin-bottom:0.25rem; display:flex; justify-content:space-between;">
                     <span>Sample Images:</span>
@@ -95,7 +94,7 @@ def render_sidebar() -> str:
                 </div>
                 <div style="font-size:0.8rem; color:#E2E8F0; margin-bottom:0.25rem; display:flex; justify-content:space-between;">
                     <span>Total Evaluations:</span>
-                    <span style="font-weight:600;">{len(evals)}</span>
+                    <span style="font-weight:600;">{stats['total_evaluations']}</span>
                 </div>
                 <div style="font-size:0.8rem; color:#E2E8F0; display:flex; justify-content:space-between;">
                     <span>Pending Reviews:</span>

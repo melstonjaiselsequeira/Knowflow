@@ -89,3 +89,84 @@ def test_database_save_and_faculty_review_supervision():
 
     # Cleanup test evaluation
     delete_evaluation(eval_id)
+
+
+def test_pdf_generation_escapes_xml_special_characters():
+    eval_data = {
+        "evaluation_id": "EVAL-XML1",
+        "student_id": "MCA001",
+        "question_id": "Q1",
+        "subject": "AI & NLP",
+        "question_text": "Compare O(n) < O(n^2) & explain <tags>?",
+        "student_answer": "If x < 5 & y > 0 then NLP handles <input> & output.",
+        "reference_answer": "NLP & AI process <human> language.",
+        "preliminary_marks": 4.0,
+        "final_marks": 4.0,
+        "maximum_marks": 5.0,
+        "ocr_confidence": 0.95,
+        "tfidf_similarity": 0.7,
+        "semantic_similarity": 0.8,
+        "answer_relevance": "Relevant",
+        "review_status": "Pending Review",
+        "feedback": "Good use of x < 5 & y > 0.",
+        "faculty_comments": "Reviewed <ok> & verified.",
+        "concept_results": [
+            {
+                "expected_concept": "AI & NLP <core>",
+                "status": "Covered",
+                "marks_awarded": 1.0,
+                "max_marks": 1.0,
+                "evidence": "\"x < 5 & y > 0\"",
+                "confidence": 0.95
+            }
+        ]
+    }
+    pdf_bytes = generate_evaluation_pdf(eval_data)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 1000
+
+
+def test_force_reseed_with_existing_evaluations_and_question_reassignment():
+    from database.database import get_sidebar_stats
+
+    ans = "Tokenization splits text into smaller units like words, phrases, and sentences."
+    res = evaluate_student_answer(student_id="TEST_RESEED", question_id="Q2", student_answer=ans)
+    eval_id = save_evaluation(res)
+    try:
+        # Force re-seed must succeed without FOREIGN KEY constraint error
+        assert init_database(force_reseed=True) is True
+
+        # Reassigning question_id in faculty review should sync subject/question_text/reference_answer
+        ok = update_faculty_review(
+            evaluation_id=eval_id,
+            final_marks=4.0,
+            review_status="Approved",
+            feedback="Reassigned to Q1.",
+            faculty_comments="Corrected question ID.",
+            question_id="Q1"
+        )
+        assert ok is True
+        updated = get_evaluation_by_id(eval_id)
+        assert updated["question_id"] == "Q1"
+        assert "Natural Language Processing" in updated["question_text"]
+
+        stats = get_sidebar_stats()
+        assert stats["questions_count"] >= 8
+        assert stats["total_evaluations"] >= 1
+    finally:
+        delete_evaluation(eval_id)
+
+
+def test_custom_rubric_concept_semantic_matching():
+    from core.concept_matcher import evaluate_single_concept
+
+    # Custom concept not in CONCEPT_EQUIVALENCE_MAP should match semantically paraphrased answer
+    res = evaluate_single_concept(
+        expected_concept="prevents overfitting on training data",
+        max_marks=1.0,
+        student_answer="Regularization helps stop the neural network from memorizing the training set and overfitting.",
+        covered_threshold=0.60,
+        enable_semantic_model=True
+    )
+    assert res["status"] in ("Covered", "Faculty Review Required")
+    assert res["confidence"] >= 0.55

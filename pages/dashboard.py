@@ -39,16 +39,16 @@ def render_dashboard_page() -> None:
     # Quick Action Toolbar
     act_c1, act_c2, act_c3 = st.columns([1.4, 1.6, 2.0])
     with act_c1:
-        if st.button("➕ Evaluate New Answer Sheet", type="primary", use_container_width=True):
+        if st.button("➕ Evaluate New Answer Sheet", type="primary", width="stretch"):
             st.session_state["active_page"] = "Evaluate Assignment"
             st.rerun()
     with act_c2:
-        if st.button("🧪 Run Dataset Benchmark Validation", use_container_width=True):
+        if st.button("🧪 Run Dataset Benchmark Validation", width="stretch"):
             st.session_state["active_page"] = "Dataset Testing"
             st.rerun()
     with act_c3:
         sample_imgs = list_sample_answer_images()
-        if st.button(f"⚡ Quick-Evaluate 3 Sample Answer Images (Demo Seed)", use_container_width=True):
+        if st.button(f"⚡ Quick-Evaluate 3 Sample Answer Images (Demo Seed)", width="stretch"):
             if sample_imgs:
                 with st.spinner("Running real OCR & Rubric Evaluation on sample answer sheets..."):
                     demo_picks = sample_imgs[:3]
@@ -91,31 +91,31 @@ def render_dashboard_page() -> None:
     row1_c1, row1_c2 = st.columns(2)
     with row1_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_submission_trend(evaluations), use_container_width=True)
+        st.plotly_chart(chart_submission_trend(evaluations), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
     with row1_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_question_wise_average(evaluations), use_container_width=True)
+        st.plotly_chart(chart_question_wise_average(evaluations), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 
     row2_c1, row2_c2 = st.columns(2)
     with row2_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_marks_distribution(evaluations), use_container_width=True)
+        st.plotly_chart(chart_marks_distribution(evaluations), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
     with row2_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_concept_mastery(evaluations), use_container_width=True)
+        st.plotly_chart(chart_concept_mastery(evaluations), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 
     row3_c1, row3_c2 = st.columns(2)
     with row3_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_student_performance(evaluations), use_container_width=True)
+        st.plotly_chart(chart_student_performance(evaluations), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
     with row3_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_relevance_distribution(evaluations), use_container_width=True)
+        st.plotly_chart(chart_relevance_distribution(evaluations), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Recent Evaluation Activity Table
@@ -135,4 +135,4 @@ def render_dashboard_page() -> None:
             "Timestamp": ev.get("created_at")
         })
 
-    st.dataframe(pd.DataFrame(recent_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(recent_rows), width="stretch", hide_index=True)

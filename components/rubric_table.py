@@ -3,6 +3,7 @@ Rubric Breakdown Table Component.
 Renders explainable rubric concept tables with color-coded status pills, evidence quotes,
 marks awarded, and confidence badges.
 """
+from html import escape as html_escape
 from typing import List, Dict, Any
 import streamlit as st
 import pandas as pd
@@ -19,7 +20,7 @@ def get_status_badge_html(status: str) -> str:
         cls = "badge-review"
     else:
         cls = "badge-missing"
-    return f'<span class="status-badge {cls}">{s}</span>'
+    return f'<span class="status-badge {cls}">{html_escape(s)}</span>'
 
 
 def render_rubric_breakdown_table(concept_results: List[Dict[str, Any]]) -> None:
@@ -37,12 +38,12 @@ def render_rubric_breakdown_table(concept_results: List[Dict[str, Any]]) -> None
 
     rows_html = []
     for idx, c in enumerate(concept_results, start=1):
-        concept = c.get("expected_concept", "")
+        concept = html_escape(str(c.get("expected_concept", "")))
         status = c.get("status", "Missing")
         badge = get_status_badge_html(status)
         awarded = float(c.get("marks_awarded", 0.0))
         max_m = float(c.get("max_marks", 1.0))
-        evidence = c.get("evidence", "None")
+        evidence = html_escape(str(c.get("evidence", "None")))
         conf = float(c.get("confidence", 0.0)) * 100.0
         override_tag = (
             ' <span style="font-size:0.68rem; color:#4F46E5; font-weight:700;">(Faculty Edited)</span>'

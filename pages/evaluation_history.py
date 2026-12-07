@@ -62,7 +62,18 @@ def render_evaluation_history_page() -> None:
             options=["All", "Pending Review", "Approved", "Rejected"]
         )
     with f4:
-        score_range = st.slider("Final Score Range", min_value=0.0, max_value=5.0, value=(0.0, 5.0), step=0.5)
+        max_possible_score = max(
+            5.0,
+            max((float(e.get("maximum_marks", 5.0)) for e in evaluations), default=5.0),
+            max((float(e.get("final_marks", 0.0)) for e in evaluations), default=5.0),
+        )
+        score_range = st.slider(
+            "Final Score Range",
+            min_value=0.0,
+            max_value=max_possible_score,
+            value=(0.0, max_possible_score),
+            step=0.5
+        )
     with f5:
         all_dates = [
             datetime.strptime(str(e["created_at"])[:10], "%Y-%m-%d").date()
@@ -109,7 +120,7 @@ def render_evaluation_history_page() -> None:
             data=csv_bytes,
             file_name=f"evaluation_history_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
             mime="text/csv",
-            use_container_width=True
+            width="stretch"
         )
 
     if not filtered:
@@ -133,7 +144,7 @@ def render_evaluation_history_page() -> None:
             "Date": ev.get("created_at")
         })
 
-    st.dataframe(pd.DataFrame(table_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(table_rows), width="stretch", hide_index=True)
 
     # Reopen / Inspect Individual Evaluation
     st.markdown("---")
@@ -151,7 +162,7 @@ def render_evaluation_history_page() -> None:
 
     with sel_col2:
         st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-        if st.button("🗑️ Delete Record", use_container_width=True):
+        if st.button("🗑️ Delete Record", width="stretch"):
             delete_evaluation(selected_eval["evaluation_id"])
             st.success(f"Deleted evaluation {selected_eval['evaluation_id']}.")
             st.rerun()

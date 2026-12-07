@@ -57,11 +57,11 @@ def render_analytics_page() -> None:
     r1_c1, r1_c2 = st.columns(2)
     with r1_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_question_wise_average(evaluations), use_container_width=True, key="an_q_avg")
+        st.plotly_chart(chart_question_wise_average(evaluations), width="stretch", key="an_q_avg")
         st.markdown('</div>', unsafe_allow_html=True)
     with r1_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_concept_mastery(evaluations), use_container_width=True, key="an_c_mast")
+        st.plotly_chart(chart_concept_mastery(evaluations), width="stretch", key="an_c_mast")
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Row 2: Frequently Missing Concepts + AI Preliminary vs Faculty Final Marks Comparison
@@ -91,7 +91,7 @@ def render_analytics_page() -> None:
             ))
             fig_miss.update_layout(xaxis_title="Number of Submissions Missing Concept")
             fig_miss = _apply_common_layout(fig_miss, "Top Frequently Missing Rubric Concepts", height=340)
-            st.plotly_chart(fig_miss, use_container_width=True, key="an_freq_miss")
+            st.plotly_chart(fig_miss, width="stretch", key="an_freq_miss")
         else:
             st.info("No missing concepts recorded across evaluated submissions.")
         st.markdown('</div>', unsafe_allow_html=True)
@@ -99,6 +99,12 @@ def render_analytics_page() -> None:
     with r2_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
         df_ev = pd.DataFrame(evaluations)
+        y_top = max(
+            5.0,
+            float(df_ev["maximum_marks"].max()) if "maximum_marks" in df_ev.columns else 5.0,
+            float(df_ev["preliminary_marks"].max()),
+            float(df_ev["final_marks"].max()),
+        )
         fig_ai_fac = go.Figure()
         fig_ai_fac.add_trace(go.Scatter(
             x=df_ev["evaluation_id"],
@@ -116,29 +122,29 @@ def render_analytics_page() -> None:
             line=dict(color=PALETTE["emerald"], width=2.5, dash="dot"),
             marker=dict(size=8)
         ))
-        fig_ai_fac.update_layout(yaxis=dict(range=[0, 5.5], title="Marks"))
+        fig_ai_fac.update_layout(yaxis=dict(range=[0, round(y_top * 1.12, 1)], title="Marks"))
         fig_ai_fac = _apply_common_layout(fig_ai_fac, "Comparison: AI Preliminary Marks vs Faculty-Final Marks", height=340)
-        st.plotly_chart(fig_ai_fac, use_container_width=True, key="an_ai_vs_fac")
+        st.plotly_chart(fig_ai_fac, width="stretch", key="an_ai_vs_fac")
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Row 3: Student Performance Distribution + Score Distribution
     r3_c1, r3_c2 = st.columns(2)
     with r3_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_student_performance(evaluations), use_container_width=True, key="an_stu_perf")
+        st.plotly_chart(chart_student_performance(evaluations), width="stretch", key="an_stu_perf")
         st.markdown('</div>', unsafe_allow_html=True)
     with r3_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_marks_distribution(evaluations), use_container_width=True, key="an_mk_dist")
+        st.plotly_chart(chart_marks_distribution(evaluations), width="stretch", key="an_mk_dist")
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Row 4: Submission Trends & Answer Relevance Distribution
     r4_c1, r4_c2 = st.columns(2)
     with r4_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_submission_trend(evaluations), use_container_width=True, key="an_sub_trend")
+        st.plotly_chart(chart_submission_trend(evaluations), width="stretch", key="an_sub_trend")
         st.markdown('</div>', unsafe_allow_html=True)
     with r4_c2:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_relevance_distribution(evaluations), use_container_width=True, key="an_rel_dist")
+        st.plotly_chart(chart_relevance_distribution(evaluations), width="stretch", key="an_rel_dist")
         st.markdown('</div>', unsafe_allow_html=True)

@@ -92,7 +92,7 @@ def render_settings_page() -> None:
             help="'auto' uses EasyOCR as primary and automatically falls back to PaddleOCR/Tesseract if needed."
         )
 
-        save_btn = st.form_submit_button("💾 Save Configuration Settings", use_container_width=True)
+        save_btn = st.form_submit_button("💾 Save Configuration Settings", width="stretch")
         if save_btn:
             updated = {
                 "ocr_confidence_warning_threshold": ocr_warn,
@@ -107,26 +107,35 @@ def render_settings_page() -> None:
             if save_settings(updated):
                 st.success("Configuration saved to SQLite database!")
                 st.rerun()
+            else:
+                st.error("Failed to save configuration settings.")
 
     st.markdown("---")
     st.markdown("### 🗄️ Dataset & Database Maintenance")
     m_c1, m_c2, m_c3 = st.columns(3)
     with m_c1:
-        if st.button("🔄 Restore Default Thresholds", use_container_width=True):
-            save_settings(DEFAULT_SETTINGS)
-            st.success("Restored default configuration thresholds.")
-            st.rerun()
+        if st.button("🔄 Restore Default Thresholds", width="stretch"):
+            if save_settings(DEFAULT_SETTINGS):
+                st.success("Restored default configuration thresholds.")
+                st.rerun()
+            else:
+                st.error("Failed to restore default thresholds.")
     with m_c2:
-        if st.button("📥 Re-Seed Questions & Rubrics from Original CSVs", use_container_width=True):
-            init_database(force_reseed=True)
-            st.cache_data.clear()
-            st.success("Questions and Rubrics re-seeded from questions.csv and marking_rubric.csv!")
-            st.rerun()
+        if st.button("📥 Re-Seed Questions & Rubrics from Original CSVs", width="stretch"):
+            if init_database(force_reseed=True):
+                st.cache_data.clear()
+                st.success("Questions and Rubrics re-seeded from questions.csv and marking_rubric.csv!")
+                st.rerun()
+            else:
+                st.error("Failed to re-seed questions and rubrics from CSVs. Check logs for details.")
     with m_c3:
-        if st.button("🗑️ Clear All Evaluation History", use_container_width=True):
-            clear_all_evaluations()
-            st.success("All evaluation records cleared from SQLite.")
-            st.rerun()
+        confirm_clear = st.checkbox("Confirm clearing all evaluation history", key="confirm_clear_evals")
+        if st.button("🗑️ Clear All Evaluation History", disabled=not confirm_clear, width="stretch"):
+            if clear_all_evaluations():
+                st.success("All evaluation records cleared from SQLite.")
+                st.rerun()
+            else:
+                st.error("Failed to clear evaluation history.")
 
     # Display Dataset Health Diagnostic Summary
     health = get_dataset_health_status()

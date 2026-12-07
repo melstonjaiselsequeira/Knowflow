@@ -6,6 +6,7 @@ for evaluation history and dataset benchmark validation results.
 import io
 from datetime import datetime
 from typing import Dict, Any, List
+from xml.sax.saxutils import escape as xml_escape
 import pandas as pd
 
 from reportlab.lib import colors
@@ -20,6 +21,11 @@ from reportlab.platypus import (
     TableStyle,
     HRFlowable
 )
+
+
+def _esc(val: Any) -> str:
+    """Safely escapes XML special characters (&, <, >) for ReportLab Paragraph markup."""
+    return xml_escape(str(val if val is not None else ""))
 
 
 def generate_evaluation_pdf(eval_data: Dict[str, Any]) -> bytes:
@@ -106,7 +112,7 @@ def generate_evaluation_pdf(eval_data: Dict[str, Any]) -> bytes:
     # Supervision Notice Banner
     status = str(eval_data.get("review_status", "Pending Review"))
     banner_text = (
-        f"SUPERVISION STATUS: {status.upper()} — "
+        f"SUPERVISION STATUS: {_esc(status.upper())} — "
         "AI-generated preliminary evaluation requires faculty verification before finalizing grades."
     )
     banner_table = Table([[Paragraph(banner_text, badge_style)]], colWidths=[178 * mm])
@@ -133,21 +139,21 @@ def generate_evaluation_pdf(eval_data: Dict[str, Any]) -> bytes:
     meta_data = [
         [
             Paragraph("<b>Evaluation ID:</b>", small_style),
-            Paragraph(str(eval_data.get("evaluation_id", "N/A")), small_style),
+            Paragraph(_esc(eval_data.get("evaluation_id", "N/A")), small_style),
             Paragraph("<b>Preliminary AI Marks:</b>", small_style),
             Paragraph(f"{prelim:g} / {max_m:g}", small_style),
         ],
         [
             Paragraph("<b>Student ID:</b>", small_style),
-            Paragraph(str(eval_data.get("student_id", "N/A")), small_style),
+            Paragraph(_esc(eval_data.get("student_id", "N/A")), small_style),
             Paragraph("<b>Final Supervised Marks:</b>", small_style),
             Paragraph(f"<b>{final:g} / {max_m:g} ({pct}%)</b>", small_style),
         ],
         [
-            Paragraph("<b>Question ID & Subject:</b>", small_style),
-            Paragraph(f"{eval_data.get('question_id', '')} ({eval_data.get('subject', '')})", small_style),
+            Paragraph("<b>Question ID &amp; Subject:</b>", small_style),
+            Paragraph(f"{_esc(eval_data.get('question_id', ''))} ({_esc(eval_data.get('subject', ''))})", small_style),
             Paragraph("<b>Answer Relevance:</b>", small_style),
-            Paragraph(str(eval_data.get("answer_relevance", "N/A")), small_style),
+            Paragraph(_esc(eval_data.get("answer_relevance", "N/A")), small_style),
         ],
         [
             Paragraph("<b>OCR Confidence:</b>", small_style),
@@ -169,11 +175,11 @@ def generate_evaluation_pdf(eval_data: Dict[str, Any]) -> bytes:
     story.append(meta_table)
 
     # Question, Student Answer & Reference Answer
-    story.append(Paragraph("1. Question & Answer Comparison", section_style))
+    story.append(Paragraph("1. Question &amp; Answer Comparison", section_style))
     qa_rows = [
-        [Paragraph("<b>Question</b>", small_style), Paragraph(str(eval_data.get("question_text", "")), body_style)],
-        [Paragraph("<b>Student Answer (OCR)</b>", small_style), Paragraph(str(eval_data.get("student_answer", "")), body_style)],
-        [Paragraph("<b>Faculty Reference Answer</b>", small_style), Paragraph(str(eval_data.get("reference_answer", "")), body_style)],
+        [Paragraph("<b>Question</b>", small_style), Paragraph(_esc(eval_data.get("question_text", "")), body_style)],
+        [Paragraph("<b>Student Answer (OCR)</b>", small_style), Paragraph(_esc(eval_data.get("student_answer", "")), body_style)],
+        [Paragraph("<b>Faculty Reference Answer</b>", small_style), Paragraph(_esc(eval_data.get("reference_answer", "")), body_style)],
     ]
     qa_table = Table(qa_rows, colWidths=[42 * mm, 136 * mm])
     qa_table.setStyle(TableStyle([
@@ -202,10 +208,10 @@ def generate_evaluation_pdf(eval_data: Dict[str, Any]) -> bytes:
         c_marks = f"{float(c.get('marks_awarded', 0)):g} / {float(c.get('max_marks', 1)):g}"
         c_conf = f"{float(c.get('confidence', 0)) * 100:.0f}%"
         rubric_rows.append([
-            Paragraph(str(c.get("expected_concept", "")), small_style),
-            Paragraph(str(c.get("status", "Missing")), small_style),
+            Paragraph(_esc(c.get("expected_concept", "")), small_style),
+            Paragraph(_esc(c.get("status", "Missing")), small_style),
             Paragraph(c_marks, small_style),
-            Paragraph(str(c.get("evidence", "None")), small_style),
+            Paragraph(_esc(c.get("evidence", "None")), small_style),
             Paragraph(c_conf, small_style),
         ])
 
@@ -229,14 +235,14 @@ def generate_evaluation_pdf(eval_data: Dict[str, Any]) -> bytes:
     story.append(r_table)
 
     # Feedback & Faculty Comments
-    story.append(Paragraph("3. Personalized Feedback & Faculty Review Notes", section_style))
+    story.append(Paragraph("3. Personalized Feedback &amp; Faculty Review Notes", section_style))
     fb_rows = [
-        [Paragraph("<b>Constructive Feedback</b>", small_style), Paragraph(str(eval_data.get("feedback", "")), body_style)],
+        [Paragraph("<b>Constructive Feedback</b>", small_style), Paragraph(_esc(eval_data.get("feedback", "")), body_style)],
     ]
     if eval_data.get("faculty_comments"):
         fb_rows.append([
             Paragraph("<b>Faculty Reviewer Comments</b>", small_style),
-            Paragraph(str(eval_data.get("faculty_comments", "")), body_style)
+            Paragraph(_esc(eval_data.get("faculty_comments", "")), body_style)
         ])
     fb_table = Table(fb_rows, colWidths=[42 * mm, 136 * mm])
     fb_table.setStyle(TableStyle([

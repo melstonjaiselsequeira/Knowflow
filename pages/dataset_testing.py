@@ -53,12 +53,12 @@ def render_dataset_testing_page() -> None:
         run_full_btn = st.button(
             "🚀 Run Full 24-Image OCR + Rubric Benchmark Suite",
             type="primary",
-            use_container_width=True
+            width="stretch"
         )
     with ctrl_c3:
         run_quick_btn = st.button(
             "⚡ Quick Test (First 6 Images)",
-            use_container_width=True
+            width="stretch"
         )
 
     if run_full_btn or run_quick_btn:
@@ -155,7 +155,7 @@ def render_dataset_testing_page() -> None:
     ch_c1, ch_c2 = st.columns(2)
     with ch_c1:
         st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_confusion_matrix(conf_matrix), use_container_width=True)
+        st.plotly_chart(chart_confusion_matrix(conf_matrix), width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 
     with ch_c2:
@@ -176,7 +176,7 @@ def render_dataset_testing_page() -> None:
         ))
         fig_comp.update_layout(barmode="group", yaxis=dict(range=[0, 5.5], title="Marks"))
         fig_comp = _apply_common_layout(fig_comp, "Predicted vs Benchmark Expected Marks per Sample Image", height=340)
-        st.plotly_chart(fig_comp, use_container_width=True)
+        st.plotly_chart(fig_comp, width="stretch")
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Row 4: Per-Question Performance Breakdown
@@ -194,7 +194,7 @@ def render_dataset_testing_page() -> None:
                 "category_accuracy": "Category Acc (%)",
                 "ocr_accuracy": "OCR Text Acc (%)"
             })
-            st.dataframe(display_pq, use_container_width=True, hide_index=True)
+            st.dataframe(display_pq, width="stretch", hide_index=True)
         with pq_col2:
             fig_pq = go.Figure()
             fig_pq.add_trace(go.Bar(
@@ -215,7 +215,7 @@ def render_dataset_testing_page() -> None:
             ))
             fig_pq.update_layout(barmode="group", yaxis=dict(range=[0, 5.5], title="Average Marks"))
             fig_pq = _apply_common_layout(fig_pq, "Per-Question Average Predicted vs Benchmark Score", height=300)
-            st.plotly_chart(fig_pq, use_container_width=True)
+            st.plotly_chart(fig_pq, width="stretch")
 
     # Row 5: Detailed Sample-by-Sample Validation Table & CSV Export
     st.markdown("### 📋 Detailed Sample-by-Sample Validation Results Table")
@@ -234,4 +234,4 @@ def render_dataset_testing_page() -> None:
         "predicted_category", "expected_category", "category_correct",
         "ocr_text_accuracy", "ocr_confidence", "ocr_extracted_answer"
     ]
-    st.dataframe(results_df[display_cols], use_container_width=True, hide_index=True)
+    st.dataframe(results_df[display_cols], width="stretch", hide_index=True)

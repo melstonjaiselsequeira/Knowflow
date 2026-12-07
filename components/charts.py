@@ -90,7 +90,8 @@ def chart_question_wise_average(evaluations: List[Dict[str, Any]]) -> go.Figure:
         text=q_agg["final_avg"].round(2),
         textposition="auto"
     ))
-    fig.update_layout(barmode="group", yaxis=dict(range=[0, 5.5], title="Marks (out of 5)"))
+    y_max = max(5.0, float(q_agg["max_marks"].max()), float(q_agg["prelim_avg"].max()), float(q_agg["final_avg"].max()))
+    fig.update_layout(barmode="group", yaxis=dict(range=[0, round(y_max * 1.12, 1)], title="Marks"))
     return _apply_common_layout(fig, "Question-Wise Average Score (AI vs Faculty Final)")
 
 
@@ -100,12 +101,15 @@ def chart_marks_distribution(evaluations: List[Dict[str, Any]]) -> go.Figure:
     if df.empty:
         return _apply_common_layout(go.Figure(), "Marks Distribution")
 
-    df["rounded_score"] = df["final_marks"].round().astype(int)
-    counts = df["rounded_score"].value_counts().reindex([0, 1, 2, 3, 4, 5], fill_value=0).reset_index()
+    max_m = int(max(5, round(float(df["maximum_marks"].max())))) if "maximum_marks" in df.columns else 5
+    df["rounded_score"] = df["final_marks"].round().astype(int).clip(lower=0, upper=max_m)
+    score_bins = list(range(0, max_m + 1))
+    counts = df["rounded_score"].value_counts().reindex(score_bins, fill_value=0).reset_index()
     counts.columns = ["Marks", "Count"]
-    counts["Label"] = counts["Marks"].astype(str) + " / 5"
+    counts["Label"] = counts["Marks"].astype(str) + f" / {max_m}"
 
-    colors_list = [PALETTE["red"], "#F97316", PALETTE["amber"], PALETTE["cyan"], PALETTE["indigo"], PALETTE["emerald"]]
+    base_colors = [PALETTE["red"], "#F97316", PALETTE["amber"], PALETTE["cyan"], PALETTE["indigo"], PALETTE["emerald"]]
+    colors_list = [base_colors[min(len(base_colors) - 1, int((m / max(1, max_m)) * (len(base_colors) - 1)))] for m in score_bins]
     fig = go.Figure(go.Bar(
         x=counts["Label"],
         y=counts["Count"],

@@ -12,14 +12,30 @@ Displays:
   override total marks, edit feedback, add comments, Approve / Reject / Mark Pending)
 - PDF Report Download Button
 """
+from html import escape as html_escape
 from typing import Dict, Any, Optional
+import pandas as pd
 import streamlit as st
 
-from database.database import get_all_questions, update_faculty_review, get_evaluation_by_id
+from database.database import get_all_questions, update_faculty_review, get_evaluation_by_id, save_evaluation
 from components.rubric_table import render_rubric_breakdown_table, get_status_badge_html
 from components.charts import chart_score_gauge
 from services.report_service import generate_evaluation_pdf
 from services.evaluation_service import run_grading_pipeline
+
+
+def _clear_review_widget_keys(key_prefix: str, eval_id: str) -> None:
+    """Clears cached form widget keys for this evaluation so updated DB values render immediately."""
+    prefixes = (
+        f"{key_prefix}_cst_{eval_id}_",
+        f"{key_prefix}_cmk_{eval_id}_",
+        f"{key_prefix}_cev_{eval_id}_",
+        f"{key_prefix}_use_override_{eval_id}",
+        f"{key_prefix}_tot_override_{eval_id}",
+    )
+    for k in list(st.session_state.keys()):
+        if any(k.startswith(p) for p in prefixes):
+            del st.session_state[k]
 
 
 def render_evaluation_report_card(
@@ -90,7 +106,7 @@ def render_evaluation_report_card(
     with col_gauge:
         st.plotly_chart(
             chart_score_gauge(final_marks, max_marks),
-            use_container_width=True,
+            width="stretch",
             key=f"{key_prefix}_gauge_{eval_id}"
         )
 
@@ -104,18 +120,18 @@ def render_evaluation_report_card(
             <div class="saas-card" style="height:100%; margin-bottom:0;">
                 <div class="saas-card-header">
                     <span>Submission & Similarity Metrics</span>
-                    <span class="status-badge {rel_cls}">{relevance}</span>
+                    <span class="status-badge {rel_cls}">{html_escape(str(relevance))}</span>
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; font-size: 0.86rem;">
-                    <div><span style="color:#64748B;">Evaluation ID:</span> <b>{eval_id}</b></div>
-                    <div><span style="color:#64748B;">Student ID:</span> <b>{student_id}</b></div>
-                    <div><span style="color:#64748B;">Question ID:</span> <b>{question_id} ({subject})</b></div>
+                    <div><span style="color:#64748B;">Evaluation ID:</span> <b>{html_escape(str(eval_id))}</b></div>
+                    <div><span style="color:#64748B;">Student ID:</span> <b>{html_escape(str(student_id))}</b></div>
+                    <div><span style="color:#64748B;">Question ID:</span> <b>{html_escape(str(question_id))} ({html_escape(str(subject))})</b></div>
                     <div><span style="color:#64748B;">OCR Confidence:</span> <b>{ocr_conf * 100:.1f}%</b></div>
                     <div><span style="color:#64748B;">TF-IDF Similarity:</span> <b>{tfidf_sim * 100:.1f}%</b></div>
                     <div><span style="color:#64748B;">Semantic Similarity:</span> <b>{sem_sim * 100:.1f}%</b></div>
                 </div>
                 <div style="margin-top:0.65rem; font-size:0.85rem; color:#1E293B; background:#F8FAFC; padding:0.5rem 0.7rem; border-radius:8px; border:1px solid #E2E8F0;">
-                    <b>Question:</b> {question_text}
+                    <b>Question:</b> {html_escape(str(question_text))}
                 </div>
             </div>
             """,
@@ -144,10 +160,10 @@ def render_evaluation_report_card(
             <div class="saas-card">
                 <div class="saas-card-header">
                     <span>OCR-Extracted Student Answer</span>
-                    <span style="font-size:0.75rem; color:#64748B;">Image: {eval_data.get('image_filename', '')}</span>
+                    <span style="font-size:0.75rem; color:#64748B;">Image: {html_escape(str(eval_data.get('image_filename', '')))}</span>
                 </div>
                 <div style="font-size:0.93rem; color:#0F172A; line-height:1.55; background:#F8FAFC; padding:0.75rem; border-radius:8px; border-left:3px solid #4F46E5;">
-                    {eval_data.get('student_answer', '')}
+                    {html_escape(str(eval_data.get('student_answer', '')))}
                 </div>
             </div>
             """,
@@ -162,7 +178,7 @@ def render_evaluation_report_card(
                     <span style="font-size:0.75rem; color:#166534;">Max Marks: {max_marks:g}</span>
                 </div>
                 <div style="font-size:0.93rem; color:#0F172A; line-height:1.55; background:#F0FDF4; padding:0.75rem; border-radius:8px; border-left:3px solid #10B981;">
-                    {eval_data.get('reference_answer', '')}
+                    {html_escape(str(eval_data.get('reference_answer', '')))}
                 </div>
             </div>
             """,
@@ -183,7 +199,7 @@ def render_evaluation_report_card(
             st.markdown("**Important Technical Keywords & Phrases Extracted:**")
             if keywords:
                 pills_html = "".join(
-                    f'<span class="keyword-pill {"keyword-pill-match" if k in matching_kw else ""}">{k}</span>'
+                    f'<span class="keyword-pill {"keyword-pill-match" if k in matching_kw else ""}">{html_escape(str(k))}</span>'
                     for k in keywords
                 )
                 st.markdown(pills_html, unsafe_allow_html=True)
@@ -193,7 +209,7 @@ def render_evaluation_report_card(
 
             if original_image is not None or annotated_image is not None:
                 st.markdown("**Uploaded Answer Sheet Preview:**")
-                st.image(annotated_image if annotated_image is not None else original_image, use_container_width=True)
+                st.image(annotated_image if annotated_image is not None else original_image, width="stretch")
 
     # 5. Rubric Concept Breakdown Table
     st.markdown("#### 📋 Rubric-Based Concept Evaluation Breakdown")
@@ -206,10 +222,10 @@ def render_evaluation_report_card(
 
     c_cov, c_mis = st.columns(2)
     with c_cov:
-        cov_badges = "".join(f'<span class="keyword-pill keyword-pill-match">✓ {c}</span>' for c in cov_list) or "<span style='color:#64748B; font-size:0.84rem;'>None</span>"
+        cov_badges = "".join(f'<span class="keyword-pill keyword-pill-match">✓ {html_escape(str(c))}</span>' for c in cov_list) or "<span style='color:#64748B; font-size:0.84rem;'>None</span>"
         st.markdown(f"**Concepts Covered ({len(cov_list)}/{len(concept_results)}):**<br>{cov_badges}", unsafe_allow_html=True)
     with c_mis:
-        mis_badges = "".join(f'<span class="keyword-pill" style="background:#FEE2E2; color:#991B1B; border-color:#FCA5A5;">✗ {c}</span>' for c in mis_list) or "<span style='color:#166534; font-size:0.84rem;'>All expected concepts covered!</span>"
+        mis_badges = "".join(f'<span class="keyword-pill" style="background:#FEE2E2; color:#991B1B; border-color:#FCA5A5;">✗ {html_escape(str(c))}</span>' for c in mis_list) or "<span style='color:#166534; font-size:0.84rem;'>All expected concepts covered!</span>"
         st.markdown(f"**Concepts Missing / Unmet ({len(mis_list)}/{len(concept_results)}):**<br>{mis_badges}", unsafe_allow_html=True)
 
     st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
@@ -223,7 +239,7 @@ def render_evaluation_report_card(
                 <span style="font-size:0.75rem; color:#4338CA;">Generated from Rubric Analysis</span>
             </div>
             <div style="font-size:0.92rem; color:#1E293B; line-height:1.6;">
-                {eval_data.get('feedback', '')}
+                {html_escape(str(eval_data.get('feedback', '')))}
             </div>
         </div>
         """,
@@ -334,13 +350,13 @@ def render_evaluation_report_card(
 
             btn_c1, btn_c2, btn_c3, btn_c4 = st.columns(4)
             with btn_c1:
-                approve_clicked = st.form_submit_button("✅ Approve Evaluation", use_container_width=True)
+                approve_clicked = st.form_submit_button("✅ Approve Evaluation", width="stretch")
             with btn_c2:
-                save_edits_clicked = st.form_submit_button("💾 Save Faculty Changes", use_container_width=True)
+                save_edits_clicked = st.form_submit_button("💾 Save Faculty Changes", width="stretch")
             with btn_c3:
-                reject_clicked = st.form_submit_button("❌ Reject Evaluation", use_container_width=True)
+                reject_clicked = st.form_submit_button("❌ Reject Evaluation", width="stretch")
             with btn_c4:
-                regrade_clicked = st.form_submit_button("🔄 Re-run AI on Edited Text", use_container_width=True)
+                regrade_clicked = st.form_submit_button("🔄 Re-run AI on Edited Text", width="stretch")
 
             if approve_clicked or save_edits_clicked or reject_clicked:
                 target_status = (
@@ -366,25 +382,48 @@ def render_evaluation_report_card(
                     refreshed = get_evaluation_by_id(eval_id)
                     if refreshed:
                         eval_data.update(refreshed)
+                    _clear_review_widget_keys(key_prefix, eval_id)
                     st.rerun()
                 else:
                     st.error("Could not update evaluation record in database.")
 
             elif regrade_clicked:
-                re_eval = run_grading_pipeline(
-                    student_id=edit_sid,
-                    question_id=edit_qid,
-                    student_answer=edit_ans,
-                    ocr_confidence=ocr_conf,
-                    ocr_raw_text=eval_data.get("ocr_raw_text", ""),
-                    image_filename=eval_data.get("image_filename", "uploaded_image.png"),
-                    auto_save=False
-                )
-                re_eval["evaluation_id"] = eval_id
-                from database.database import save_evaluation
-                save_evaluation(re_eval)
-                st.success("Re-evaluated edited student answer using AI rubric engine.")
-                eval_data.update(re_eval)
-                st.rerun()
+                if not edit_ans.strip():
+                    st.error("Student answer cannot be empty when re-running AI evaluation.")
+                else:
+                    re_eval = run_grading_pipeline(
+                        student_id=edit_sid,
+                        question_id=edit_qid,
+                        student_answer=edit_ans.strip(),
+                        ocr_confidence=ocr_conf,
+                        ocr_raw_text=eval_data.get("ocr_raw_text", ""),
+                        image_filename=eval_data.get("image_filename", "uploaded_image.png"),
+                        auto_save=False
+                    )
+                    re_eval["evaluation_id"] = eval_id
+                    save_evaluation(re_eval)
+                    st.success("Re-evaluated edited student answer using AI rubric engine.")
+                    refreshed = get_evaluation_by_id(eval_id)
+                    eval_data.update(refreshed if refreshed else re_eval)
+                    _clear_review_widget_keys(key_prefix, eval_id)
+                    st.rerun()
+
+    # 9. Faculty Review Audit Trail (if any reviews have been logged)
+    review_history = eval_data.get("review_history", [])
+    if review_history:
+        with st.expander(f"📜 Faculty Supervision Audit Trail ({len(review_history)} review{'s' if len(review_history) != 1 else ''})", expanded=False):
+            hist_rows = [
+                {
+                    "Timestamp": r.get("timestamp"),
+                    "Reviewer": r.get("reviewer_name"),
+                    "AI Marks": r.get("original_ai_marks"),
+                    "Faculty Marks": r.get("final_faculty_marks"),
+                    "Status Transition": f"{r.get('previous_status', '')} → {r.get('new_status', '')}",
+                    "Changes": r.get("changes_summary", ""),
+                    "Comments": r.get("comments", "")
+                }
+                for r in review_history
+            ]
+            st.dataframe(pd.DataFrame(hist_rows), width="stretch", hide_index=True)
 
     return eval_data

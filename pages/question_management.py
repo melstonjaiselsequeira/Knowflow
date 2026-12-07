@@ -15,6 +15,7 @@ from database.database import (
     get_all_questions,
     upsert_question,
     delete_question,
+    count_evaluations_for_question,
     get_rubrics_for_question,
     add_rubric_concept
 )
@@ -55,7 +56,7 @@ def render_question_management_page() -> None:
                 placeholder="e.g., vector representation, semantic meaning, dense vectors, similar words, dimensional space"
             )
 
-            add_submitted = st.form_submit_button("✅ Save New Question", use_container_width=True)
+            add_submitted = st.form_submit_button("✅ Save New Question", width="stretch")
             if add_submitted:
                 if not new_qid.strip() or not new_question_text.strip() or not new_ref_answer.strip():
                     st.error("Question ID, Question Text, and Reference Answer are required.")
@@ -94,7 +95,7 @@ def render_question_management_page() -> None:
     if filtered_q:
         df_display = pd.DataFrame(filtered_q)[["question_id", "subject", "question", "maximum_marks", "reference_answer"]]
         df_display.columns = ["Question ID", "Subject", "Question", "Max Marks", "Reference Answer"]
-        st.dataframe(df_display, use_container_width=True, hide_index=True)
+        st.dataframe(df_display, width="stretch", hide_index=True)
 
     st.markdown("---")
     st.markdown("### ✏️ Edit or Delete Existing Question")
@@ -129,7 +130,7 @@ def render_question_management_page() -> None:
 
         st.caption(f"Associated Rubric Concepts: {len(associated_rubrics)} items (Total Rubric Marks: {sum(float(r['marks']) for r in associated_rubrics):g})")
 
-        save_q_btn = st.form_submit_button("💾 Update Question Details", use_container_width=True)
+        save_q_btn = st.form_submit_button("💾 Update Question Details", width="stretch")
         if save_q_btn:
             ok = upsert_question(
                 question_id=target_qid,
@@ -142,17 +143,37 @@ def render_question_management_page() -> None:
                 st.cache_data.clear()
                 st.success(f"Updated Question {target_qid} successfully!")
                 st.rerun()
+            else:
+                st.error(f"Failed to update Question {target_qid}.")
 
-    # Delete with explicit confirmation checkbox
+    # Delete with explicit confirmation checkbox and linked-evaluation check
+    linked_eval_cnt = count_evaluations_for_question(target_qid)
+    if linked_eval_cnt > 0:
+        st.warning(
+            f"Question {target_qid} is referenced by **{linked_eval_cnt}** existing evaluation record(s). "
+            "Check the option below if you also want to delete those linked evaluation records."
+        )
+
     del_c1, del_c2 = st.columns([2.2, 1.0])
     with del_c1:
         confirm_delete = st.checkbox(
             f"I confirm that I want to permanently delete Question {target_qid} and its associated rubric concepts.",
             key=f"confirm_del_{target_qid}"
         )
+        cascade_delete = False
+        if linked_eval_cnt > 0:
+            cascade_delete = st.checkbox(
+                f"Also delete the {linked_eval_cnt} linked evaluation record(s) for {target_qid}",
+                key=f"cascade_del_{target_qid}"
+            )
     with del_c2:
-        if st.button(f"🗑️ Delete Question {target_qid}", disabled=not confirm_delete, use_container_width=True):
-            if delete_question(target_qid):
+        if st.button(f"🗑️ Delete Question {target_qid}", disabled=not confirm_delete, width="stretch"):
+            if delete_question(target_qid, delete_linked_evaluations=cascade_delete):
                 st.cache_data.clear()
                 st.success(f"Deleted Question {target_qid}.")
                 st.rerun()
+            else:
+                st.error(
+                    f"Cannot delete Question {target_qid} because {linked_eval_cnt} evaluation record(s) still reference it. "
+                    "Enable the cascade delete checkbox above if you want to remove them too."
+                )

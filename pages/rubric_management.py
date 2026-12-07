@@ -7,6 +7,7 @@ Allows faculty to:
 - Delete rubric concepts
 - View total rubric marks vs question maximum marks with automatic validation alignment badge
 """
+from html import escape as html_escape
 import streamlit as st
 import pandas as pd
 
@@ -53,11 +54,11 @@ def render_rubric_management_page() -> None:
         f"""
         <div class="saas-card">
             <div class="saas-card-header">
-                <span>{qid}: {selected_q['question']}</span>
+                <span>{html_escape(str(qid))}: {html_escape(str(selected_q['question']))}</span>
                 {align_badge}
             </div>
             <div style="font-size:0.88rem; color:#334155; margin-bottom:0.4rem;">
-                <b>Faculty Reference Answer:</b> {selected_q['reference_answer']}
+                <b>Faculty Reference Answer:</b> {html_escape(str(selected_q['reference_answer']))}
             </div>
             <div style="font-size:0.82rem; color:#64748B;">
                 Total Expected Concepts: <b>{len(rubrics)}</b> |
@@ -101,14 +102,14 @@ def render_rubric_management_page() -> None:
                 )
             with rc3:
                 st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-                if st.button("💾 Save", key=f"rub_save_{rid}", use_container_width=True):
+                if st.button("💾 Save", key=f"rub_save_{rid}", width="stretch"):
                     if update_rubric_concept(rid, edited_concept, edited_marks):
                         st.cache_data.clear()
                         st.success(f"Updated concept #{idx}!")
                         st.rerun()
             with rc4:
                 st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-                if st.button("🗑️ Delete", key=f"rub_del_{rid}", use_container_width=True):
+                if st.button("🗑️ Delete", key=f"rub_del_{rid}", width="stretch"):
                     if delete_rubric_concept(rid):
                         st.cache_data.clear()
                         st.success(f"Deleted concept #{idx}.")
@@ -127,7 +128,7 @@ def render_rubric_management_page() -> None:
             new_concept_marks = st.number_input("Marks Allocation", min_value=0.25, max_value=50.0, value=1.0, step=0.5)
         with ac3:
             st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            add_cpt_btn = st.form_submit_button("➕ Add Concept", use_container_width=True)
+            add_cpt_btn = st.form_submit_button("➕ Add Concept", width="stretch")
 
         if add_cpt_btn:
             if not new_concept_str.strip():
