@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Intelligent Student Assignment Evaluation Assistant - Custom SaaS CSS
+   Palette: Deep Navy / Indigo (#1E1B4B, #312E81, #4F46E5), Violet (#7C3AED),
+            Cyan Accent (#06B6D4), Soft Neutral Background (#F8FAFC)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Hide default Streamlit multi-page auto-nav so our custom sidebar is primary */
+[data-testid="stSidebarNav"] {
+    display: none !important;
+}
+
+/* Main container spacing */
+.block-container {
+    padding-top: 1.6rem !important;
+    padding-bottom: 2.5rem !important;
+    max-width: 1440px !important;
+}
+
+/* Sidebar styling */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0F172A 0%, #1E1B4B 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-testid="stSidebar"] * {
+    color: #F1F5F9;
+}
+
+/* Hero Top Header Banner */
+.app-hero-banner {
+    background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #4338CA 100%);
+    color: #FFFFFF;
+    padding: 1.4rem 1.75rem;
+    border-radius: 14px;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.app-hero-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem 0;
+    color: #FFFFFF !important;
+}
+
+.app-hero-subtitle {
+    font-size: 0.88rem;
+    color: #C7D2FE !important;
+    margin: 0;
+    font-weight: 400;
+}
+
+.app-hero-badge {
+    background: rgba(6, 182, 212, 0.18);
+    border: 1px solid rgba(6, 182, 212, 0.45);
+    color: #67E8F9 !important;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* KPI Metric Cards */
+.metric-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+}
+
+.metric-card-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+}
+
+.metric-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    margin-bottom: 0.4rem;
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.15;
+    margin-bottom: 0.25rem;
+}
+
+.metric-sub {
+    font-size: 0.78rem;
+    color: #475569;
+    font-weight: 500;
+}
+
+/* Content Cards */
+.saas-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.25rem 1.4rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1rem;
+}
+
+.saas-card-header {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #1E1B4B;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 0.22rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.badge-covered, .badge-approved {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+}
+
+.badge-partial, .badge-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+}
+
+.badge-missing, .badge-rejected {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+}
+
+.badge-review {
+    background-color: #E0E7FF;
+    color: #3730A3;
+    border: 1px solid #A5B4FC;
+}
+
+/* AI Preliminary Supervision Notice Banner */
+.supervision-banner {
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-left: 4px solid #F59E0B;
+    border-top: 1px solid #FDE68A;
+    border-right: 1px solid #FDE68A;
+    border-bottom: 1px solid #FDE68A;
+    padding: 0.85rem 1.15rem;
+    border-radius: 8px;
+    color: #92400E;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin: 0.75rem 0 1rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Preliminary Score Visual Display */
+.score-showcase {
+    background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 1.4rem;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(30, 27, 75, 0.2);
+}
+
+.score-showcase-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #A5B4FC;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.score-showcase-value {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.1;
+}
+
+.score-showcase-pct {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 0.25rem;
+}
+
+/* Keyword Pill Tags */
+.keyword-pill {
+    display: inline-block;
+    background: #EEF2FF;
+    color: #3730A3;
+    border: 1px solid #C7D2FE;
+    border-radius: 6px;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin: 0.15rem 0.25rem 0.15rem 0;
+}
+
+.keyword-pill-match {
+    background: #DCFCE7;
+    color: #166534;
+    border-color: #86EFAC;
+}
+
+/* Empty State Box */
+.empty-state-box {
+    background: #F8FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 14px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: #475569;
+    margin: 1rem 0;
+}
+
+.empty-state-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1E293B;
+    margin-bottom: 0.4rem;
+}
