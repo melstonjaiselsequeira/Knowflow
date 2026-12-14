@@ -8,20 +8,21 @@ from database.database import get_sidebar_stats
 from services.dataset_service import get_dataset_health_status
 
 NAVIGATION_ITEMS = [
-    "Dashboard",
-    "Evaluate Assignment",
-    "Evaluation History",
-    "Dataset Testing",
-    "Question Bank",
-    "Rubric Management",
-    "Analytics",
-    "Settings",
+    ("Dashboard", "📊"),
+    ("Evaluate Assignment", "📝"),
+    ("Evaluation History", "🗂️"),
+    ("Dataset Testing", "🧪"),
+    ("Question Bank", "📚"),
+    ("Rubric Management", "📋"),
+    ("Analytics", "📈"),
+    ("Settings", "⚙️"),
 ]
+NAVIGATION_NAMES = [name for name, _ in NAVIGATION_ITEMS]
 
 
 def render_sidebar() -> str:
     """Renders the custom SaaS sidebar navigation and returns the currently selected page."""
-    if "active_page" not in st.session_state:
+    if "active_page" not in st.session_state or st.session_state["active_page"] not in NAVIGATION_NAMES:
         st.session_state["active_page"] = "Dashboard"
 
     with st.sidebar:
@@ -43,27 +44,23 @@ def render_sidebar() -> str:
 
         st.markdown("<hr style='margin: 0.75rem 0; border-color: rgba(255,255,255,0.1);'>", unsafe_allow_html=True)
         st.markdown(
-            "<div style='font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#94A3B8; font-weight:700; margin-bottom:0.4rem;'>Navigation</div>",
+            "<div style='font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#94A3B8; font-weight:700; margin-bottom:0.45rem;'>Navigation</div>",
             unsafe_allow_html=True
         )
 
-        # Synchronize radio button with st.session_state["active_page"]
-        current_idx = (
-            NAVIGATION_ITEMS.index(st.session_state["active_page"])
-            if st.session_state["active_page"] in NAVIGATION_ITEMS
-            else 0
-        )
-
-        selected = st.radio(
-            "Navigate Application",
-            options=NAVIGATION_ITEMS,
-            index=current_idx,
-            label_visibility="collapsed"
-        )
-
-        if selected != st.session_state["active_page"]:
-            st.session_state["active_page"] = selected
-            st.rerun()
+        # Custom SaaS button navigation (replaces default Streamlit radio widget)
+        active = st.session_state["active_page"]
+        for page_name, icon in NAVIGATION_ITEMS:
+            is_active = (page_name == active)
+            if st.button(
+                f"{icon}  {page_name}",
+                key=f"nav_btn_{page_name}",
+                type="primary" if is_active else "secondary",
+                width="stretch"
+            ):
+                if not is_active:
+                    st.session_state["active_page"] = page_name
+                    st.rerun()
 
         st.markdown("<hr style='margin: 1rem 0; border-color: rgba(255,255,255,0.1);'>", unsafe_allow_html=True)
 
