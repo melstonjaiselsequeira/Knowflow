@@ -37,7 +37,7 @@ def main() -> None:
     logo_path = ASSETS_DIR / "logo.png"
     st.set_page_config(
         page_title="Intelligent Student Assignment Evaluation Assistant",
-        page_icon=str(logo_path) if logo_path.exists() else "🎓",
+        page_icon=str(logo_path) if logo_path.exists() else None,
         layout="wide",
         initial_sidebar_state="expanded"
     )

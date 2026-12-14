@@ -32,7 +32,7 @@ def render_settings_page() -> None:
     current_settings = get_settings()
 
     with st.form("system_settings_form"):
-        st.markdown("### 🧠 Rubric Evaluation & NLP Thresholds")
+        st.markdown("### Rubric Evaluation & NLP Thresholds")
         c1, c2 = st.columns(2)
         with c1:
             ocr_warn = st.slider(
@@ -81,7 +81,7 @@ def render_settings_page() -> None:
             )
 
         st.markdown("---")
-        st.markdown("### 📷 OCR Engine Configuration")
+        st.markdown("### OCR Engine Configuration")
         ocr_opts = ["auto", "easyocr", "paddleocr", "tesseract"]
         cur_ocr = str(current_settings.get("ocr_engine_preference", "auto"))
         ocr_idx = ocr_opts.index(cur_ocr) if cur_ocr in ocr_opts else 0
@@ -92,7 +92,7 @@ def render_settings_page() -> None:
             help="'auto' uses EasyOCR as primary and automatically falls back to PaddleOCR/Tesseract if needed."
         )
 
-        save_btn = st.form_submit_button("💾 Save Configuration Settings", width="stretch")
+        save_btn = st.form_submit_button("Save Configuration Settings", icon=":material/save:", width="stretch")
         if save_btn:
             updated = {
                 "ocr_confidence_warning_threshold": ocr_warn,
@@ -111,17 +111,17 @@ def render_settings_page() -> None:
                 st.error("Failed to save configuration settings.")
 
     st.markdown("---")
-    st.markdown("### 🗄️ Dataset & Database Maintenance")
+    st.markdown("### Dataset & Database Maintenance")
     m_c1, m_c2, m_c3 = st.columns(3)
     with m_c1:
-        if st.button("🔄 Restore Default Thresholds", width="stretch"):
+        if st.button("Restore Default Thresholds", icon=":material/restart_alt:", width="stretch"):
             if save_settings(DEFAULT_SETTINGS):
                 st.success("Restored default configuration thresholds.")
                 st.rerun()
             else:
                 st.error("Failed to restore default thresholds.")
     with m_c2:
-        if st.button("📥 Re-Seed Questions & Rubrics from Original CSVs", width="stretch"):
+        if st.button("Re-Seed Questions & Rubrics from Original CSVs", icon=":material/sync:", width="stretch"):
             if init_database(force_reseed=True):
                 st.cache_data.clear()
                 st.success("Questions and Rubrics re-seeded from questions.csv and marking_rubric.csv!")
@@ -130,7 +130,7 @@ def render_settings_page() -> None:
                 st.error("Failed to re-seed questions and rubrics from CSVs. Check logs for details.")
     with m_c3:
         confirm_clear = st.checkbox("Confirm clearing all evaluation history", key="confirm_clear_evals")
-        if st.button("🗑️ Clear All Evaluation History", disabled=not confirm_clear, width="stretch"):
+        if st.button("Clear All Evaluation History", disabled=not confirm_clear, icon=":material/delete_sweep:", width="stretch"):
             if clear_all_evaluations():
                 st.success("All evaluation records cleared from SQLite.")
                 st.rerun()
@@ -139,5 +139,5 @@ def render_settings_page() -> None:
 
     # Display Dataset Health Diagnostic Summary
     health = get_dataset_health_status()
-    st.markdown("### 🩺 Dataset & Environment Diagnostic Status")
+    st.markdown("### Dataset & Environment Diagnostic Status")
     st.json(health)

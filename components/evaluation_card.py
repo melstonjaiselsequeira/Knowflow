@@ -72,7 +72,7 @@ def render_evaluation_report_card(
         f"""
         <div class="supervision-banner">
             <div>
-                ⚠️ <b>AI-generated preliminary evaluation — Faculty approval required.</b>
+                <b>AI-generated preliminary evaluation — Faculty approval required.</b>
                 <span style="font-weight:400; margin-left:6px;">
                     Final marks remain strictly under faculty supervision.
                 </span>
@@ -186,7 +186,7 @@ def render_evaluation_report_card(
         )
 
     # Expandable NLP Preprocessing & Image Inspection
-    with st.expander("🔍 Inspect NLP Preprocessing, Extracted Keywords & Answer Sheet Image", expanded=False):
+    with st.expander("Inspect NLP Preprocessing, Extracted Keywords & Answer Sheet Image", expanded=False, icon=":material/search:"):
         nlp_c1, nlp_c2 = st.columns(2)
         with nlp_c1:
             st.markdown("**Original OCR Answer Text:**")
@@ -212,7 +212,7 @@ def render_evaluation_report_card(
                 st.image(annotated_image if annotated_image is not None else original_image, width="stretch")
 
     # 5. Rubric Concept Breakdown Table
-    st.markdown("#### 📋 Rubric-Based Concept Evaluation Breakdown")
+    st.markdown("#### Rubric-Based Concept Evaluation Breakdown")
     concept_results = eval_data.get("concept_results", [])
     render_rubric_breakdown_table(concept_results)
 
@@ -222,10 +222,10 @@ def render_evaluation_report_card(
 
     c_cov, c_mis = st.columns(2)
     with c_cov:
-        cov_badges = "".join(f'<span class="keyword-pill keyword-pill-match">✓ {html_escape(str(c))}</span>' for c in cov_list) or "<span style='color:#64748B; font-size:0.84rem;'>None</span>"
+        cov_badges = "".join(f'<span class="keyword-pill keyword-pill-match">{html_escape(str(c))}</span>' for c in cov_list) or "<span style='color:#64748B; font-size:0.84rem;'>None</span>"
         st.markdown(f"**Concepts Covered ({len(cov_list)}/{len(concept_results)}):**<br>{cov_badges}", unsafe_allow_html=True)
     with c_mis:
-        mis_badges = "".join(f'<span class="keyword-pill" style="background:#FEE2E2; color:#991B1B; border-color:#FCA5A5;">✗ {html_escape(str(c))}</span>' for c in mis_list) or "<span style='color:#166534; font-size:0.84rem;'>All expected concepts covered!</span>"
+        mis_badges = "".join(f'<span class="keyword-pill" style="background:#FEE2E2; color:#991B1B; border-color:#FCA5A5;">{html_escape(str(c))}</span>' for c in mis_list) or "<span style='color:#166534; font-size:0.84rem;'>All expected concepts covered!</span>"
         st.markdown(f"**Concepts Missing / Unmet ({len(mis_list)}/{len(concept_results)}):**<br>{mis_badges}", unsafe_allow_html=True)
 
     st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
@@ -235,7 +235,7 @@ def render_evaluation_report_card(
         f"""
         <div class="saas-card" style="background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%); border-color: #C7D2FE;">
             <div class="saas-card-header" style="border-bottom-color: #C7D2FE;">
-                <span>💡 Personalized Constructive Feedback</span>
+                <span>Personalized Constructive Feedback</span>
                 <span style="font-size:0.75rem; color:#4338CA;">Generated from Rubric Analysis</span>
             </div>
             <div style="font-size:0.92rem; color:#1E293B; line-height:1.6;">
@@ -249,17 +249,18 @@ def render_evaluation_report_card(
     # 7. PDF Export Button
     pdf_bytes = generate_evaluation_pdf(eval_data)
     st.download_button(
-        label="📄 Download Official PDF Evaluation Report",
+        label="Download Official PDF Evaluation Report",
         data=pdf_bytes,
         file_name=f"Evaluation_Report_{student_id}_{question_id}_{eval_id}.pdf",
         mime="application/pdf",
+        icon=":material/picture_as_pdf:",
         key=f"{key_prefix}_pdf_btn_{eval_id}"
     )
 
     # 8. Interactive Faculty Supervision & Override Panel
     if allow_faculty_edit:
         st.markdown("---")
-        st.markdown("#### 👨‍🏫 Faculty Review, Marks Override & Approval Panel")
+        st.markdown("#### Faculty Review, Marks Override & Approval Panel")
         st.caption(
             "Modify OCR-extracted answer text, change question ID, adjust individual rubric concept statuses/marks, "
             "override total marks, edit feedback, and Approve or Reject the evaluation."
@@ -350,13 +351,13 @@ def render_evaluation_report_card(
 
             btn_c1, btn_c2, btn_c3, btn_c4 = st.columns(4)
             with btn_c1:
-                approve_clicked = st.form_submit_button("✅ Approve Evaluation", width="stretch")
+                approve_clicked = st.form_submit_button("Approve Evaluation", icon=":material/check_circle:", width="stretch")
             with btn_c2:
-                save_edits_clicked = st.form_submit_button("💾 Save Faculty Changes", width="stretch")
+                save_edits_clicked = st.form_submit_button("Save Faculty Changes", icon=":material/save:", width="stretch")
             with btn_c3:
-                reject_clicked = st.form_submit_button("❌ Reject Evaluation", width="stretch")
+                reject_clicked = st.form_submit_button("Reject Evaluation", icon=":material/cancel:", width="stretch")
             with btn_c4:
-                regrade_clicked = st.form_submit_button("🔄 Re-run AI on Edited Text", width="stretch")
+                regrade_clicked = st.form_submit_button("Re-run AI on Edited Text", icon=":material/refresh:", width="stretch")
 
             if approve_clicked or save_edits_clicked or reject_clicked:
                 target_status = (
@@ -411,7 +412,7 @@ def render_evaluation_report_card(
     # 9. Faculty Review Audit Trail (if any reviews have been logged)
     review_history = eval_data.get("review_history", [])
     if review_history:
-        with st.expander(f"📜 Faculty Supervision Audit Trail ({len(review_history)} review{'s' if len(review_history) != 1 else ''})", expanded=False):
+        with st.expander(f"Faculty Supervision Audit Trail ({len(review_history)} review{'s' if len(review_history) != 1 else ''})", expanded=False, icon=":material/history:"):
             hist_rows = [
                 {
                     "Timestamp": r.get("timestamp"),

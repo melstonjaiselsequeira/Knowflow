@@ -45,14 +45,14 @@ def render_evaluate_assignment_page() -> None:
     source_mode = st.radio(
         "Input Source",
         options=[
-            "📤 Upload Answer-Sheet Image(s) (PNG, JPG, JPEG, WebP, PDF)",
-            "🗂️ Select from Hackathon Dataset Answer Images (answer_images/)",
-            "✍️ Direct Text Entry (Quick Rubric Evaluation)"
+            "Upload Answer-Sheet Image(s) (PNG, JPG, JPEG, WebP, PDF)",
+            "Select from Hackathon Dataset Answer Images (answer_images/)",
+            "Direct Text Entry (Quick Rubric Evaluation)"
         ],
         horizontal=True
     )
 
-    if source_mode.startswith("✍️"):
+    if source_mode.startswith("Direct Text"):
         st.markdown('</div>', unsafe_allow_html=True)
         with st.form("direct_text_eval_form"):
             dt_c1, dt_c2 = st.columns([1.0, 2.0])
@@ -66,7 +66,7 @@ def render_evaluate_assignment_page() -> None:
                 placeholder="Paste or type the student's answer here for immediate rubric evaluation...",
                 height=120
             )
-            dt_submit = st.form_submit_button("🚀 Evaluate Typed Answer with Rubric Engine", type="primary", width="stretch")
+            dt_submit = st.form_submit_button("Evaluate Typed Answer with Rubric Engine", type="primary", icon=":material/play_arrow:", width="stretch")
 
         if dt_submit:
             if not dt_sid.strip():
@@ -89,7 +89,7 @@ def render_evaluate_assignment_page() -> None:
 
         if "direct_text_eval_result" in st.session_state:
             st.markdown("---")
-            st.markdown("### 📊 Explainable Evaluation Report & Faculty Supervision")
+            st.markdown("### Explainable Evaluation Report & Faculty Supervision")
             render_evaluation_report_card(
                 eval_data=st.session_state["direct_text_eval_result"],
                 key_prefix="direct_text_eval",
@@ -98,7 +98,7 @@ def render_evaluate_assignment_page() -> None:
         return
 
     selected_sources: List[Any] = []
-    if source_mode.startswith("📤"):
+    if source_mode.startswith("Upload"):
         uploaded_files = st.file_uploader(
             "Upload one or more student answer sheet images (supports batch evaluation)",
             type=["png", "jpg", "jpeg", "webp", "pdf"],
@@ -124,7 +124,7 @@ def render_evaluate_assignment_page() -> None:
         return
 
     # Image Preprocessing & Orientation Controls
-    with st.expander("⚙️ Step 2: Image Orientation, Cropping & OpenCV Preprocessing Settings", expanded=False):
+    with st.expander("Step 2: Image Orientation, Cropping & OpenCV Preprocessing Settings", expanded=False, icon=":material/tune:"):
         pp_c1, pp_c2, pp_c3 = st.columns(3)
         with pp_c1:
             rotation_angle = st.selectbox("Rotate Image (Clockwise)", options=[0, 90, 180, 270], index=0)
@@ -144,14 +144,16 @@ def render_evaluate_assignment_page() -> None:
     btn_col1, btn_col2 = st.columns([1.6, 2.4])
     with btn_col1:
         run_ocr_clicked = st.button(
-            f"🔍 Step 3: Run OCR & Extract Text ({len(selected_sources)} image{'s' if len(selected_sources) > 1 else ''})",
+            f"Step 3: Run OCR & Extract Text ({len(selected_sources)} image{'s' if len(selected_sources) > 1 else ''})",
             type="primary",
+            icon=":material/document_scanner:",
             width="stretch"
         )
     with btn_col2:
         if len(selected_sources) > 1:
             batch_auto_grade = st.button(
-                f"⚡ Batch OCR + Auto-Evaluate All {len(selected_sources)} Uploaded Images",
+                f"Batch OCR + Auto-Evaluate All {len(selected_sources)} Uploaded Images",
+                icon=":material/bolt:",
                 width="stretch"
             )
         else:
@@ -219,7 +221,7 @@ def render_evaluate_assignment_page() -> None:
 
     # Render tabs for each uploaded image
     tab_titles = [getattr(s, "name", str(s)) for s in selected_sources]
-    tabs = st.tabs([f"📄 {t}" for t in tab_titles])
+    tabs = st.tabs(tab_titles)
 
     for idx, (src, tab) in enumerate(zip(selected_sources, tabs)):
         src_name = getattr(src, "name", str(src))
@@ -264,14 +266,14 @@ def render_evaluate_assignment_page() -> None:
 
                 # Display any OCR confidence or extraction warnings prominently
                 for w in ocr_res.get("warnings", []):
-                    st.warning(f"⚠️ {w}")
+                    st.warning(w)
 
                 q_ident = ocr_res.get("question_identification", {})
                 if q_ident.get("message"):
                     if q_ident.get("requires_faculty_confirmation"):
-                        st.warning(f"🔎 **Question Identification Notice:** {q_ident['message']}")
+                        st.warning(f"**Question Identification Notice:** {q_ident['message']}")
                     else:
-                        st.info(f"✓ **Question Identified:** {q_ident['message']}")
+                        st.info(f"**Question Identified:** {q_ident['message']}")
 
                 matched_q = q_ident.get("question_record")
                 default_qid = matched_q["question_id"] if matched_q else (ocr_res.get("question_id") or q_id_list[0])
@@ -317,8 +319,9 @@ def render_evaluate_assignment_page() -> None:
                     st.info(active_q_record["reference_answer"])
 
                 grade_btn = st.button(
-                    f"🚀 Step 5: Evaluate Answer with Rubric Engine ({verified_qid})",
+                    f"Step 5: Evaluate Answer with Rubric Engine ({verified_qid})",
                     type="primary",
+                    icon=":material/play_arrow:",
                     width="stretch",
                     key=f"grade_btn_{idx}_{src_name}"
                 )
@@ -345,7 +348,7 @@ def render_evaluate_assignment_page() -> None:
             # Display Explainable Evaluation Report if graded
             if src_name in st.session_state["graded_results"]:
                 st.markdown("---")
-                st.markdown("### 📊 Step 6: Explainable Evaluation Report & Faculty Supervision")
+                st.markdown("### Step 6: Explainable Evaluation Report & Faculty Supervision")
                 render_evaluation_report_card(
                     eval_data=st.session_state["graded_results"][src_name],
                     original_image=ocr_res.get("original_image"),

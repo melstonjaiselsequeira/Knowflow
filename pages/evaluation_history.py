@@ -36,7 +36,6 @@ def render_evaluation_history_page() -> None:
         st.markdown(
             """
             <div class="empty-state-box">
-                <div style="font-size:2.2rem; margin-bottom:0.4rem;">🗂️</div>
                 <div class="empty-state-title">No Evaluation History Available</div>
                 <p style="font-size:0.9rem;">
                     Evaluations performed on the <b>Evaluate Assignment</b> or <b>Dataset Testing</b> pages will appear here automatically.
@@ -49,7 +48,7 @@ def render_evaluation_history_page() -> None:
 
     # Filter Bar
     st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-    st.markdown('<div class="saas-card-header"><span>🔎 Search & Filter Evaluations</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="saas-card-header"><span>Search & Filter Evaluations</span></div>', unsafe_allow_html=True)
 
     f1, f2, f3, f4, f5 = st.columns([1.3, 1.0, 1.2, 1.3, 1.3])
     with f1:
@@ -116,10 +115,11 @@ def render_evaluation_history_page() -> None:
     with top_c2:
         csv_bytes = evaluations_to_csv_bytes(filtered)
         st.download_button(
-            label="📥 Export Filtered History (CSV)",
+            label="Export Filtered History (CSV)",
             data=csv_bytes,
             file_name=f"evaluation_history_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
             mime="text/csv",
+            icon=":material/download:",
             width="stretch"
         )
 
@@ -148,7 +148,7 @@ def render_evaluation_history_page() -> None:
 
     # Reopen / Inspect Individual Evaluation
     st.markdown("---")
-    st.markdown("### 🔍 Reopen & Inspect Evaluation Details")
+    st.markdown("### :material/manage_search: Reopen & Inspect Evaluation Details")
 
     eval_options = [
         f"{ev['evaluation_id']} | {ev['student_id']} — {ev['question_id']} ({ev['final_marks']:g}/{ev['maximum_marks']:g}) [{ev['review_status']}]"
@@ -162,7 +162,7 @@ def render_evaluation_history_page() -> None:
 
     with sel_col2:
         st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-        if st.button("🗑️ Delete Record", width="stretch"):
+        if st.button("Delete Record", icon=":material/delete:", width="stretch"):
             delete_evaluation(selected_eval["evaluation_id"])
             st.success(f"Deleted evaluation {selected_eval['evaluation_id']}.")
             st.rerun()

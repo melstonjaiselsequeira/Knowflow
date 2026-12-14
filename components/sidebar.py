@@ -8,14 +8,14 @@ from database.database import get_sidebar_stats
 from services.dataset_service import get_dataset_health_status
 
 NAVIGATION_ITEMS = [
-    ("Dashboard", "📊"),
-    ("Evaluate Assignment", "📝"),
-    ("Evaluation History", "🗂️"),
-    ("Dataset Testing", "🧪"),
-    ("Question Bank", "📚"),
-    ("Rubric Management", "📋"),
-    ("Analytics", "📈"),
-    ("Settings", "⚙️"),
+    ("Dashboard", ":material/dashboard:"),
+    ("Evaluate Assignment", ":material/document_scanner:"),
+    ("Evaluation History", ":material/history:"),
+    ("Dataset Testing", ":material/science:"),
+    ("Question Bank", ":material/quiz:"),
+    ("Rubric Management", ":material/checklist:"),
+    ("Analytics", ":material/bar_chart:"),
+    ("Settings", ":material/tune:"),
 ]
 NAVIGATION_NAMES = [name for name, _ in NAVIGATION_ITEMS]
 
@@ -48,13 +48,14 @@ def render_sidebar() -> str:
             unsafe_allow_html=True
         )
 
-        # Custom SaaS button navigation (replaces default Streamlit radio widget)
+        # Custom SaaS button navigation with Material Symbols icons
         active = st.session_state["active_page"]
         for page_name, icon in NAVIGATION_ITEMS:
             is_active = (page_name == active)
             if st.button(
-                f"{icon}  {page_name}",
+                page_name,
                 key=f"nav_btn_{page_name}",
+                icon=icon,
                 type="primary" if is_active else "secondary",
                 width="stretch"
             ):

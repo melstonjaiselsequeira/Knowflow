@@ -39,16 +39,16 @@ def render_dashboard_page() -> None:
     # Quick Action Toolbar
     act_c1, act_c2, act_c3 = st.columns([1.4, 1.6, 2.0])
     with act_c1:
-        if st.button("➕ Evaluate New Answer Sheet", type="primary", width="stretch"):
+        if st.button("Evaluate New Answer Sheet", type="primary", icon=":material/add_circle:", width="stretch"):
             st.session_state["active_page"] = "Evaluate Assignment"
             st.rerun()
     with act_c2:
-        if st.button("🧪 Run Dataset Benchmark Validation", width="stretch"):
+        if st.button("Run Dataset Benchmark Validation", icon=":material/science:", width="stretch"):
             st.session_state["active_page"] = "Dataset Testing"
             st.rerun()
     with act_c3:
         sample_imgs = list_sample_answer_images()
-        if st.button(f"⚡ Quick-Evaluate 3 Sample Answer Images (Demo Seed)", width="stretch"):
+        if st.button("Quick-Evaluate 3 Sample Answer Images (Demo Seed)", icon=":material/bolt:", width="stretch"):
             if sample_imgs:
                 with st.spinner("Running real OCR & Rubric Evaluation on sample answer sheets..."):
                     demo_picks = sample_imgs[:3]
@@ -74,7 +74,6 @@ def render_dashboard_page() -> None:
         st.markdown(
             """
             <div class="empty-state-box">
-                <div style="font-size:2.4rem; margin-bottom:0.5rem;">📑</div>
                 <div class="empty-state-title">No Student Evaluations Recorded Yet</div>
                 <p style="max-width:620px; margin: 0 auto 1rem auto; font-size:0.92rem; line-height:1.55;">
                     Upload a student answer-sheet image on the <b>Evaluate Assignment</b> page or click
@@ -119,7 +118,7 @@ def render_dashboard_page() -> None:
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Recent Evaluation Activity Table
-    st.markdown("### 🕒 Recent Evaluation Activity")
+    st.markdown("### :material/schedule: Recent Evaluation Activity")
     recent_rows = []
     for ev in evaluations[:10]:
         recent_rows.append({

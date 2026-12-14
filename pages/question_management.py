@@ -34,12 +34,12 @@ def render_question_management_page() -> None:
     # Top Search & Add New Question Expander
     col_search, col_subj = st.columns([2.2, 1.2])
     with col_search:
-        search_query = st.text_input("🔎 Search Question ID, Question Text, or Reference Answer", placeholder="Type keyword (e.g., NLP, CNN, segmentation)...")
+        search_query = st.text_input("Search Question ID, Question Text, or Reference Answer", placeholder="Type keyword (e.g., NLP, CNN, segmentation)...")
     with col_subj:
         all_subjects = ["All Subjects"] + sorted(list({q.get("subject", "General") for q in questions}))
         selected_subject = st.selectbox("Filter by Subject", options=all_subjects)
 
-    with st.expander("➕ Add New Question to Question Bank", expanded=False):
+    with st.expander("Add New Question to Question Bank", expanded=False, icon=":material/add_circle:"):
         with st.form("add_question_form"):
             nq_c1, nq_c2, nq_c3 = st.columns([1.0, 1.5, 1.0])
             with nq_c1:
@@ -56,7 +56,7 @@ def render_question_management_page() -> None:
                 placeholder="e.g., vector representation, semantic meaning, dense vectors, similar words, dimensional space"
             )
 
-            add_submitted = st.form_submit_button("✅ Save New Question", width="stretch")
+            add_submitted = st.form_submit_button("Save New Question", icon=":material/save:", width="stretch")
             if add_submitted:
                 if not new_qid.strip() or not new_question_text.strip() or not new_ref_answer.strip():
                     st.error("Question ID, Question Text, and Reference Answer are required.")
@@ -98,7 +98,7 @@ def render_question_management_page() -> None:
         st.dataframe(df_display, width="stretch", hide_index=True)
 
     st.markdown("---")
-    st.markdown("### ✏️ Edit or Delete Existing Question")
+    st.markdown("### Edit or Delete Existing Question")
 
     if not questions:
         st.info("No questions available to edit.")
@@ -130,7 +130,7 @@ def render_question_management_page() -> None:
 
         st.caption(f"Associated Rubric Concepts: {len(associated_rubrics)} items (Total Rubric Marks: {sum(float(r['marks']) for r in associated_rubrics):g})")
 
-        save_q_btn = st.form_submit_button("💾 Update Question Details", width="stretch")
+        save_q_btn = st.form_submit_button("Update Question Details", icon=":material/save:", width="stretch")
         if save_q_btn:
             ok = upsert_question(
                 question_id=target_qid,
@@ -167,7 +167,7 @@ def render_question_management_page() -> None:
                 key=f"cascade_del_{target_qid}"
             )
     with del_c2:
-        if st.button(f"🗑️ Delete Question {target_qid}", disabled=not confirm_delete, width="stretch"):
+        if st.button(f"Delete Question {target_qid}", disabled=not confirm_delete, icon=":material/delete:", width="stretch"):
             if delete_question(target_qid, delete_linked_evaluations=cascade_delete):
                 st.cache_data.clear()
                 st.success(f"Deleted Question {target_qid}.")

@@ -29,7 +29,7 @@ def render_dataset_testing_page() -> None:
         """
         <div class="saas-card">
             <div class="saas-card-header">
-                <span>🧪 Benchmark Validation Protocol</span>
+                <span>Benchmark Validation Protocol</span>
                 <span class="status-badge badge-review">24 Answer Images · 8 Questions</span>
             </div>
             <div style="font-size:0.88rem; color:#334155; line-height:1.55;">
@@ -51,13 +51,15 @@ def render_dataset_testing_page() -> None:
         )
     with ctrl_c2:
         run_full_btn = st.button(
-            "🚀 Run Full 24-Image OCR + Rubric Benchmark Suite",
+            "Run Full 24-Image OCR + Rubric Benchmark Suite",
             type="primary",
+            icon=":material/play_arrow:",
             width="stretch"
         )
     with ctrl_c3:
         run_quick_btn = st.button(
-            "⚡ Quick Test (First 6 Images)",
+            "Quick Test (First 6 Images)",
+            icon=":material/bolt:",
             width="stretch"
         )
 
@@ -180,7 +182,7 @@ def render_dataset_testing_page() -> None:
         st.markdown('</div>', unsafe_allow_html=True)
 
     # Row 4: Per-Question Performance Breakdown
-    st.markdown("### 📈 Per-Question Validation Performance")
+    st.markdown("### Per-Question Validation Performance")
     if not per_q_df.empty:
         pq_col1, pq_col2 = st.columns([1.3, 1.7])
         with pq_col1:
@@ -218,13 +220,14 @@ def render_dataset_testing_page() -> None:
             st.plotly_chart(fig_pq, width="stretch")
 
     # Row 5: Detailed Sample-by-Sample Validation Table & CSV Export
-    st.markdown("### 📋 Detailed Sample-by-Sample Validation Results Table")
+    st.markdown("### Detailed Sample-by-Sample Validation Results Table")
     csv_val_bytes = results_df.to_csv(index=False).encode("utf-8")
     st.download_button(
-        label="📥 Export Dataset Validation Report as CSV",
+        label="Export Dataset Validation Report as CSV",
         data=csv_val_bytes,
         file_name=f"dataset_validation_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-        mime="text/csv"
+        mime="text/csv",
+        icon=":material/download:"
     )
 
     display_cols = [

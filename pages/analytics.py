@@ -39,7 +39,6 @@ def render_analytics_page() -> None:
         st.markdown(
             """
             <div class="empty-state-box">
-                <div style="font-size:2.2rem; margin-bottom:0.4rem;">📊</div>
                 <div class="empty-state-title">No Analytics Data Available Yet</div>
                 <p style="font-size:0.9rem;">
                     Run evaluations on the <b>Evaluate Assignment</b> or <b>Dataset Testing</b> pages to unlock interactive faculty analytics.

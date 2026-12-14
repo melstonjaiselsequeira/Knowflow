@@ -45,9 +45,9 @@ def render_rubric_management_page() -> None:
 
     # Question Reference & Rubric Total Validation Card
     align_badge = (
-        f'<span class="status-badge badge-covered">✓ Aligned ({total_rubric_marks:g} / {q_max:g} Marks)</span>'
+        f'<span class="status-badge badge-covered">Aligned ({total_rubric_marks:g} / {q_max:g} Marks)</span>'
         if marks_aligned
-        else f'<span class="status-badge badge-missing">⚠️ Mismatch: Rubric Total ({total_rubric_marks:g}) != Question Max ({q_max:g})</span>'
+        else f'<span class="status-badge badge-missing">Mismatch: Rubric Total ({total_rubric_marks:g}) != Question Max ({q_max:g})</span>'
     )
 
     st.markdown(
@@ -77,7 +77,7 @@ def render_rubric_management_page() -> None:
         )
 
     # Editable List of Existing Rubric Concepts
-    st.markdown(f"### 📋 Expected Rubric Concepts for {qid}")
+    st.markdown(f"### Expected Rubric Concepts for {qid}")
 
     if not rubrics:
         st.info(f"No rubric concepts defined for {qid} yet. Add concepts below.")
@@ -102,21 +102,21 @@ def render_rubric_management_page() -> None:
                 )
             with rc3:
                 st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-                if st.button("💾 Save", key=f"rub_save_{rid}", width="stretch"):
+                if st.button("Save", key=f"rub_save_{rid}", icon=":material/save:", width="stretch"):
                     if update_rubric_concept(rid, edited_concept, edited_marks):
                         st.cache_data.clear()
                         st.success(f"Updated concept #{idx}!")
                         st.rerun()
             with rc4:
                 st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-                if st.button("🗑️ Delete", key=f"rub_del_{rid}", width="stretch"):
+                if st.button("Delete", key=f"rub_del_{rid}", icon=":material/delete:", width="stretch"):
                     if delete_rubric_concept(rid):
                         st.cache_data.clear()
                         st.success(f"Deleted concept #{idx}.")
                         st.rerun()
 
     st.markdown("---")
-    st.markdown(f"### ➕ Add New Expected Concept to {qid}")
+    st.markdown(f"### Add New Expected Concept to {qid}")
     with st.form(f"add_rubric_concept_form_{qid}"):
         ac1, ac2, ac3 = st.columns([3.0, 1.2, 1.2])
         with ac1:
@@ -128,7 +128,7 @@ def render_rubric_management_page() -> None:
             new_concept_marks = st.number_input("Marks Allocation", min_value=0.25, max_value=50.0, value=1.0, step=0.5)
         with ac3:
             st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            add_cpt_btn = st.form_submit_button("➕ Add Concept", width="stretch")
+            add_cpt_btn = st.form_submit_button("Add Concept", icon=":material/add:", width="stretch")
 
         if add_cpt_btn:
             if not new_concept_str.strip():
