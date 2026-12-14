@@ -52,6 +52,9 @@ EXTERNAL_DATASET_CANDIDATES = [
     BASE_DIR / "MCA_Assignment_Evaluation_Dataset.zip",
 ]
 
+# Detect resource-constrained cloud containers (e.g., Streamlit Community Cloud)
+IS_CLOUD_ENV = os.path.exists("/mount/src") or bool(os.environ.get("STREAMLIT_SHARING_MODE"))
+
 # Default Evaluation & NLP Configuration
 DEFAULT_SETTINGS: Dict[str, Any] = {
     "ocr_confidence_warning_threshold": 0.75,
@@ -59,12 +62,12 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "concept_partial_threshold": 0.48,
     "concept_review_margin": 0.08,
     "question_match_threshold": 0.35,
-    "enable_semantic_model": True,
+    "enable_semantic_model": not IS_CLOUD_ENV,
     "semantic_model_name": "all-MiniLM-L6-v2",
     "enable_partial_credit": False,
     "strict_irrelevant_filter": True,
     "irrelevant_similarity_floor": 0.14,
-    "ocr_engine_preference": "auto",  # 'auto', 'easyocr', 'paddleocr', 'tesseract'
+    "ocr_engine_preference": "tesseract" if IS_CLOUD_ENV else "auto",  # 'auto', 'easyocr', 'paddleocr', 'tesseract'
 }
 
 
