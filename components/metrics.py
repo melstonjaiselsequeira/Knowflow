@@ -75,14 +75,12 @@ def render_dashboard_kpi_row(evaluations: List[Dict[str, Any]]) -> None:
     ]
 
     cards_html = "".join(
-        f"""
-        <div class="metric-card">
-            <div class="metric-card-accent" style="background-color: {accent};"></div>
-            <div class="metric-label">{label}</div>
-            <div class="metric-value">{val}</div>
-            <div class="metric-sub">{sub}</div>
-        </div>
-        """
+        f'<div class="metric-card">'
+        f'<div class="metric-card-accent" style="background-color: {accent};"></div>'
+        f'<div class="metric-label">{label}</div>'
+        f'<div class="metric-value">{val}</div>'
+        f'<div class="metric-sub">{sub}</div>'
+        f'</div>'
         for label, val, sub, accent in cards
     )
 

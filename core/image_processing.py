@@ -111,9 +111,12 @@ def load_image(image_source: Union[str, Path, bytes, io.BytesIO, Image.Image]) -
 
 
 def _load_pdf_page(pdf_bytes: bytes, page_num: int = 0) -> Optional[Image.Image]:
-    """Converts a PDF page to a PIL Image using PyMuPDF (fitz) or pypdfium2."""
+    """Converts a PDF page to a PIL Image using PyMuPDF (pymupdf) or pypdfium2."""
     try:
-        import fitz  # PyMuPDF
+        try:
+            import pymupdf as fitz
+        except ImportError:
+            import fitz  # legacy PyMuPDF alias
         doc = fitz.open(stream=pdf_bytes, filetype="pdf")
         if len(doc) == 0:
             return None
