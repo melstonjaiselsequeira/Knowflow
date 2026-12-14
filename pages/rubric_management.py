@@ -24,8 +24,7 @@ from components.metrics import render_hero_banner
 def render_rubric_management_page() -> None:
     render_hero_banner(
         title="Marking Rubric Management",
-        subtitle="Configure Expected Concepts and Point Allocations per Question for Explainable Grading",
-        badge_text="Dynamic Rubric Engine"
+        subtitle="Configure Expected Concepts and Point Allocations per Question for Explainable Grading"
     )
 
     questions = get_all_questions()

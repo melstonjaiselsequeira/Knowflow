@@ -5,7 +5,7 @@ from typing import List, Dict, Any
 import streamlit as st
 
 
-def render_hero_banner(title: str, subtitle: str, badge_text: str = "AI-Assisted Faculty Supervision") -> None:
+def render_hero_banner(title: str, subtitle: str, badge_text: str = "") -> None:
     """Renders the top SaaS hero banner for a page."""
     st.markdown(
         f"""
@@ -14,7 +14,6 @@ def render_hero_banner(title: str, subtitle: str, badge_text: str = "AI-Assisted
                 <h1 class="app-hero-title">{title}</h1>
                 <p class="app-hero-subtitle">{subtitle}</p>
             </div>
-            <div class="app-hero-badge">{badge_text}</div>
         </div>
         """,
         unsafe_allow_html=True

@@ -25,8 +25,7 @@ from components.metrics import render_hero_banner
 def render_settings_page() -> None:
     render_hero_banner(
         title="System Configuration & AI Engine Settings",
-        subtitle="Configure Rubric Thresholds, OCR Engine Preferences, Semantic Model Fallback, and Database Reset",
-        badge_text="Local CPU Execution Ready"
+        subtitle="Configure Rubric Thresholds, OCR Engine Preferences, Semantic Model Fallback, and Database Reset"
     )
 
     current_settings = get_settings()

@@ -30,8 +30,7 @@ from components.charts import (
 def render_analytics_page() -> None:
     render_hero_banner(
         title="Faculty Academic Analytics & Cohort Insights",
-        subtitle="Deep-Dive Analysis of Concept Mastery, Frequently Missing Concepts, and AI vs Faculty Scoring Alignment",
-        badge_text="Cohort Performance Intelligence"
+        subtitle="Deep-Dive Analysis of Concept Mastery, Frequently Missing Concepts, and AI vs Faculty Scoring Alignment"
     )
 
     evaluations = get_all_evaluations()
@@ -41,7 +40,7 @@ def render_analytics_page() -> None:
             <div class="empty-state-box">
                 <div class="empty-state-title">No Analytics Data Available Yet</div>
                 <p style="font-size:0.9rem;">
-                    Run evaluations on the <b>Evaluate Assignment</b> or <b>Dataset Testing</b> pages to unlock interactive faculty analytics.
+                    Run evaluations on the <b>Evaluate Assignment</b> page to unlock interactive faculty analytics.
                 </p>
             </div>
             """,

@@ -24,8 +24,7 @@ from core.image_processing import load_image
 def render_evaluation_history_page() -> None:
     render_hero_banner(
         title="Evaluation History & Faculty Supervision Log",
-        subtitle="Search, Filter, Reopen, Approve, and Export Past Assignment Evaluations",
-        badge_text="SQLite Persistent Audit Trail"
+        subtitle="Search, Filter, Reopen, Approve, and Export Past Assignment Evaluations"
     )
 
     evaluations = get_all_evaluations()
@@ -38,7 +37,7 @@ def render_evaluation_history_page() -> None:
             <div class="empty-state-box">
                 <div class="empty-state-title">No Evaluation History Available</div>
                 <p style="font-size:0.9rem;">
-                    Evaluations performed on the <b>Evaluate Assignment</b> or <b>Dataset Testing</b> pages will appear here automatically.
+                    Evaluations performed on the <b>Evaluate Assignment</b> page will appear here automatically.
                 </p>
             </div>
             """,

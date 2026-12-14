@@ -11,7 +11,6 @@ NAVIGATION_ITEMS = [
     ("Dashboard", ":material/dashboard:"),
     ("Evaluate Assignment", ":material/document_scanner:"),
     ("Evaluation History", ":material/history:"),
-    ("Dataset Testing", ":material/science:"),
     ("Question Bank", ":material/quiz:"),
     ("Rubric Management", ":material/checklist:"),
     ("Analytics", ":material/bar_chart:"),

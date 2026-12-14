@@ -25,8 +25,7 @@ from components.evaluation_card import render_evaluation_report_card
 def render_evaluate_assignment_page() -> None:
     render_hero_banner(
         title="Evaluate Student Assignment",
-        subtitle="Upload Answer-Sheet Images → Computer Vision Preprocessing → OCR Extraction → Rubric Grading & Faculty Review",
-        badge_text="Step-by-Step OCR & NLP Pipeline"
+        subtitle="Upload Answer-Sheet Images → Computer Vision Preprocessing → OCR Extraction → Rubric Grading & Faculty Review"
     )
 
     questions_bank = get_all_questions()

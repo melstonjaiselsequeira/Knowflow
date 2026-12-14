@@ -25,8 +25,7 @@ from components.metrics import render_hero_banner
 def render_question_management_page() -> None:
     render_hero_banner(
         title="Faculty Question Bank Management",
-        subtitle="Add, Edit, Search, and Maintain Reference Questions, Subject Domains & Maximum Marks",
-        badge_text="Synchronized with SQLite & CSV"
+        subtitle="Add, Edit, Search, and Maintain Reference Questions, Subject Domains & Maximum Marks"
     )
 
     questions = get_all_questions()

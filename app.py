@@ -19,7 +19,6 @@ from components.sidebar import render_sidebar
 from pages.dashboard import render_dashboard_page
 from pages.evaluate_assignment import render_evaluate_assignment_page
 from pages.evaluation_history import render_evaluation_history_page
-from pages.dataset_testing import render_dataset_testing_page
 from pages.question_management import render_question_management_page
 from pages.rubric_management import render_rubric_management_page
 from pages.analytics import render_analytics_page
@@ -58,8 +57,6 @@ def main() -> None:
             render_evaluate_assignment_page()
         elif active_page == "Evaluation History":
             render_evaluation_history_page()
-        elif active_page == "Dataset Testing":
-            render_dataset_testing_page()
         elif active_page == "Question Bank":
             render_question_management_page()
         elif active_page == "Rubric Management":

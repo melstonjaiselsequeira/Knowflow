@@ -28,8 +28,7 @@ from components.charts import (
 def render_dashboard_page() -> None:
     render_hero_banner(
         title="Intelligent Student Assignment Evaluation Assistant",
-        subtitle="Explainable Computer Vision (OCR) & Natural Language Processing Rubric Assessment Dashboard",
-        badge_text="Faculty Supervision Active"
+        subtitle="Explainable Computer Vision (OCR) & Natural Language Processing Rubric Assessment Dashboard"
     )
 
     evaluations = get_all_evaluations()
@@ -37,16 +36,12 @@ def render_dashboard_page() -> None:
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
     # Quick Action Toolbar
-    act_c1, act_c2, act_c3 = st.columns([1.4, 1.6, 2.0])
+    act_c1, act_c2 = st.columns([1.5, 2.0])
     with act_c1:
         if st.button("Evaluate New Answer Sheet", type="primary", icon=":material/add_circle:", width="stretch"):
             st.session_state["active_page"] = "Evaluate Assignment"
             st.rerun()
     with act_c2:
-        if st.button("Run Dataset Benchmark Validation", icon=":material/science:", width="stretch"):
-            st.session_state["active_page"] = "Dataset Testing"
-            st.rerun()
-    with act_c3:
         sample_imgs = list_sample_answer_images()
         if st.button("Quick-Evaluate 3 Sample Answer Images (Demo Seed)", icon=":material/bolt:", width="stretch"):
             if sample_imgs:
