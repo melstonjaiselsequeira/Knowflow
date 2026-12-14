@@ -32,21 +32,40 @@ def render_evaluate_assignment_page() -> None:
     q_id_list = [q["question_id"] for q in questions_bank]
 
     # Step 1: Source selection
-    st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-    st.markdown('<div class="saas-card-header"><span>Step 1: Select Input Source (Answer-Sheet Images or Direct Text)</span></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("#### Step 1: Select Input Source (Answer-Sheet Images or Direct Text)")
 
-    source_mode = st.radio(
-        "Input Source",
-        options=[
-            "Upload Answer-Sheet Image(s) (PNG, JPG, JPEG, WebP, PDF)",
-            "Select from Dataset Answer Images (answer_images/)",
-            "Direct Text Entry (Quick Rubric Evaluation)"
-        ],
-        horizontal=True
-    )
+        source_mode = st.radio(
+            "Input Source",
+            options=[
+                "Upload Answer-Sheet Image(s) (PNG, JPG, JPEG, WebP, PDF)",
+                "Select from Dataset Answer Images (answer_images/)",
+                "Direct Text Entry (Quick Rubric Evaluation)"
+            ],
+            horizontal=True
+        )
+
+        selected_sources: List[Any] = []
+        if source_mode.startswith("Upload"):
+            uploaded_files = st.file_uploader(
+                "Upload one or more student answer sheet images (OCR & preprocessing run automatically)",
+                type=["png", "jpg", "jpeg", "webp", "pdf"],
+                accept_multiple_files=True
+            )
+            if uploaded_files:
+                selected_sources = list(uploaded_files)
+        elif source_mode.startswith("Select"):
+            sample_paths = list_sample_answer_images()
+            sample_names = [p.name for p in sample_paths]
+            chosen_names = st.multiselect(
+                "Choose one or more answer-sheet images from data/answer_images/ (OCR runs automatically):",
+                options=sample_names,
+                default=[sample_names[0]] if sample_names else []
+            )
+            name_to_path = {p.name: p for p in sample_paths}
+            selected_sources = [name_to_path[n] for n in chosen_names if n in name_to_path]
 
     if source_mode.startswith("Direct Text"):
-        st.markdown('</div>', unsafe_allow_html=True)
         with st.form("direct_text_eval_form"):
             dt_c1, dt_c2 = st.columns([1.0, 2.0])
             with dt_c1:
@@ -89,28 +108,6 @@ def render_evaluate_assignment_page() -> None:
                 allow_faculty_edit=True
             )
         return
-
-    selected_sources: List[Any] = []
-    if source_mode.startswith("Upload"):
-        uploaded_files = st.file_uploader(
-            "Upload one or more student answer sheet images (OCR & preprocessing run automatically)",
-            type=["png", "jpg", "jpeg", "webp", "pdf"],
-            accept_multiple_files=True
-        )
-        if uploaded_files:
-            selected_sources = list(uploaded_files)
-    else:
-        sample_paths = list_sample_answer_images()
-        sample_names = [p.name for p in sample_paths]
-        chosen_names = st.multiselect(
-            "Choose one or more answer-sheet images from data/answer_images/ (OCR runs automatically):",
-            options=sample_names,
-            default=[sample_names[0]] if sample_names else []
-        )
-        name_to_path = {p.name: p for p in sample_paths}
-        selected_sources = [name_to_path[n] for n in chosen_names if n in name_to_path]
-
-    st.markdown('</div>', unsafe_allow_html=True)
 
     if not selected_sources:
         st.info("Upload an answer-sheet image or select a sample image above — preprocessing and OCR extraction will run automatically.")

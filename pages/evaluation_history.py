@@ -46,45 +46,43 @@ def render_evaluation_history_page() -> None:
         return
 
     # Filter Bar
-    st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-    st.markdown('<div class="saas-card-header"><span>Search & Filter Evaluations</span></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("#### Search & Filter Evaluations")
 
-    f1, f2, f3, f4, f5 = st.columns([1.3, 1.0, 1.2, 1.3, 1.3])
-    with f1:
-        search_sid = st.text_input("Search Student ID", placeholder="e.g., MCA001")
-    with f2:
-        filter_qid = st.selectbox("Filter Question", options=q_ids)
-    with f3:
-        filter_status = st.selectbox(
-            "Approval Status",
-            options=["All", "Pending Review", "Approved", "Rejected"]
-        )
-    with f4:
-        max_possible_score = max(
-            5.0,
-            max((float(e.get("maximum_marks", 5.0)) for e in evaluations), default=5.0),
-            max((float(e.get("final_marks", 0.0)) for e in evaluations), default=5.0),
-        )
-        score_range = st.slider(
-            "Final Score Range",
-            min_value=0.0,
-            max_value=max_possible_score,
-            value=(0.0, max_possible_score),
-            step=0.5
-        )
-    with f5:
-        all_dates = [
-            datetime.strptime(str(e["created_at"])[:10], "%Y-%m-%d").date()
-            for e in evaluations
-            if e.get("created_at") and len(str(e.get("created_at"))) >= 10
-        ]
-        if all_dates:
-            min_d, max_d = min(all_dates), max(all_dates)
-            date_filter = st.date_input("Filter by Date Range", value=(min_d, max_d))
-        else:
-            date_filter = None
-
-    st.markdown('</div>', unsafe_allow_html=True)
+        f1, f2, f3, f4, f5 = st.columns([1.3, 1.0, 1.2, 1.3, 1.3])
+        with f1:
+            search_sid = st.text_input("Search Student ID", placeholder="e.g., MCA001")
+        with f2:
+            filter_qid = st.selectbox("Filter Question", options=q_ids)
+        with f3:
+            filter_status = st.selectbox(
+                "Approval Status",
+                options=["All", "Pending Review", "Approved", "Rejected"]
+            )
+        with f4:
+            max_possible_score = max(
+                5.0,
+                max((float(e.get("maximum_marks", 5.0)) for e in evaluations), default=5.0),
+                max((float(e.get("final_marks", 0.0)) for e in evaluations), default=5.0),
+            )
+            score_range = st.slider(
+                "Final Score Range",
+                min_value=0.0,
+                max_value=max_possible_score,
+                value=(0.0, max_possible_score),
+                step=0.5
+            )
+        with f5:
+            all_dates = [
+                datetime.strptime(str(e["created_at"])[:10], "%Y-%m-%d").date()
+                for e in evaluations
+                if e.get("created_at") and len(str(e.get("created_at"))) >= 10
+            ]
+            if all_dates:
+                min_d, max_d = min(all_dates), max(all_dates)
+                date_filter = st.date_input("Filter by Date Range", value=(min_d, max_d))
+            else:
+                date_filter = None
 
     # Apply filters
     filtered = []

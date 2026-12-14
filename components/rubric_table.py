@@ -51,33 +51,29 @@ def render_rubric_breakdown_table(concept_results: List[Dict[str, Any]]) -> None
         )
 
         rows_html.append(
-            f"""
-            <tr style="border-bottom: 1px solid #E2E8F0;">
-                <td style="padding: 10px 12px; font-weight: 600; color: #0F172A;">{idx}. {concept}{override_tag}</td>
-                <td style="padding: 10px 12px;">{badge}</td>
-                <td style="padding: 10px 12px; font-weight: 700; color: #1E1B4B;">{awarded:g} / {max_m:g}</td>
-                <td style="padding: 10px 12px; font-style: italic; color: #334155;">{evidence}</td>
-                <td style="padding: 10px 12px; color: #475569; font-weight: 600;">{conf:.0f}%</td>
-            </tr>
-            """
+            f'<tr style="border-bottom: 1px solid #E2E8F0;">'
+            f'<td style="padding: 10px 12px; font-weight: 600; color: #0F172A;">{idx}. {concept}{override_tag}</td>'
+            f'<td style="padding: 10px 12px;">{badge}</td>'
+            f'<td style="padding: 10px 12px; font-weight: 700; color: #1E1B4B;">{awarded:g} / {max_m:g}</td>'
+            f'<td style="padding: 10px 12px; font-style: italic; color: #334155;">{evidence}</td>'
+            f'<td style="padding: 10px 12px; color: #475569; font-weight: 600;">{conf:.0f}%</td>'
+            f'</tr>'
         )
 
-    table_html = f"""
-    <div style="overflow-x:auto; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; margin-bottom: 0.75rem;">
-        <table style="width:100%; border-collapse: collapse; font-size: 0.86rem; text-align: left;">
-            <thead>
-                <tr style="background: #1E1B4B; color: #FFFFFF;">
-                    <th style="padding: 10px 12px;">Expected Rubric Concept</th>
-                    <th style="padding: 10px 12px;">Status</th>
-                    <th style="padding: 10px 12px;">Marks</th>
-                    <th style="padding: 10px 12px;">Evidence from Student Answer</th>
-                    <th style="padding: 10px 12px;">Confidence</th>
-                </tr>
-            </thead>
-            <tbody>
-                {''.join(rows_html)}
-            </tbody>
-        </table>
-    </div>
-    """
+    table_html = (
+        '<div style="overflow-x:auto; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; margin-bottom: 0.75rem;">'
+        '<table style="width:100%; border-collapse: collapse; font-size: 0.86rem; text-align: left;">'
+        '<thead>'
+        '<tr style="background: #1E1B4B; color: #FFFFFF;">'
+        '<th style="padding: 10px 12px;">Expected Rubric Concept</th>'
+        '<th style="padding: 10px 12px;">Status</th>'
+        '<th style="padding: 10px 12px;">Marks</th>'
+        '<th style="padding: 10px 12px;">Evidence from Student Answer</th>'
+        '<th style="padding: 10px 12px;">Confidence</th>'
+        '</tr>'
+        '</thead>'
+        f'<tbody>{"".join(rows_html)}</tbody>'
+        '</table>'
+        '</div>'
+    )
     st.markdown(table_html, unsafe_allow_html=True)

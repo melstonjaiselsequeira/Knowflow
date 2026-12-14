@@ -84,33 +84,27 @@ def render_dashboard_page() -> None:
     # 6 Required Charts Grid (3 rows x 2 columns)
     row1_c1, row1_c2 = st.columns(2)
     with row1_c1:
-        st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_submission_trend(evaluations), width="stretch")
-        st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.plotly_chart(chart_submission_trend(evaluations), width="stretch")
     with row1_c2:
-        st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_question_wise_average(evaluations), width="stretch")
-        st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.plotly_chart(chart_question_wise_average(evaluations), width="stretch")
 
     row2_c1, row2_c2 = st.columns(2)
     with row2_c1:
-        st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_marks_distribution(evaluations), width="stretch")
-        st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.plotly_chart(chart_marks_distribution(evaluations), width="stretch")
     with row2_c2:
-        st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_concept_mastery(evaluations), width="stretch")
-        st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.plotly_chart(chart_concept_mastery(evaluations), width="stretch")
 
     row3_c1, row3_c2 = st.columns(2)
     with row3_c1:
-        st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_student_performance(evaluations), width="stretch")
-        st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.plotly_chart(chart_student_performance(evaluations), width="stretch")
     with row3_c2:
-        st.markdown('<div class="saas-card">', unsafe_allow_html=True)
-        st.plotly_chart(chart_relevance_distribution(evaluations), width="stretch")
-        st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.plotly_chart(chart_relevance_distribution(evaluations), width="stretch")
 
     # Recent Evaluation Activity Table
     st.markdown("### :material/schedule: Recent Evaluation Activity")

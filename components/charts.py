@@ -21,18 +21,31 @@ PALETTE = {
 }
 
 
-def _apply_common_layout(fig: go.Figure, title: str, height: int = 320) -> go.Figure:
+def _apply_common_layout(fig: go.Figure, title: str, height: int = 330) -> go.Figure:
     fig.update_layout(
-        title=dict(text=title, font=dict(size=14, color="#1E1B4B", family="Inter, sans-serif")),
+        title=dict(
+            text=title,
+            x=0.02,
+            xanchor="left",
+            y=0.95,
+            font=dict(size=14, color="#1E1B4B", family="Inter, sans-serif")
+        ),
         height=height,
-        margin=dict(l=20, r=20, t=45, b=25),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248,250,252,0.6)",
+        margin=dict(l=24, r=24, t=62, b=30),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#F8FAFC",
         font=dict(family="Inter, sans-serif", size=11, color="#334155"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.01,
+            xanchor="right",
+            x=1,
+            font=dict(size=11, color="#334155")
+        )
     )
-    fig.update_xaxes(showgrid=False, linecolor="#CBD5E1")
-    fig.update_yaxes(gridcolor="#E2E8F0", linecolor="#CBD5E1")
+    fig.update_xaxes(showgrid=False, linecolor="#CBD5E1", tickfont=dict(color="#334155"), title_font=dict(color="#334155"))
+    fig.update_yaxes(gridcolor="#E2E8F0", linecolor="#CBD5E1", tickfont=dict(color="#334155"), title_font=dict(color="#334155"))
     return fig
 
 
@@ -240,5 +253,5 @@ def chart_score_gauge(preliminary_marks: float, maximum_marks: float) -> go.Figu
             ]
         }
     ))
-    fig.update_layout(height=210, margin=dict(l=20, r=20, t=35, b=10), paper_bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(height=210, margin=dict(l=20, r=20, t=35, b=10), paper_bgcolor="#FFFFFF")
     return fig
