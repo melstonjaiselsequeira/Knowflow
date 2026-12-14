@@ -1,7 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 streamlit>=1.35.0
 pandas>=2.0.0
 numpy>=1.24.0
-opencv-contrib-python>=4.8.0
+opencv-contrib-python-headless>=4.8.0
 Pillow>=10.0.0
 easyocr>=1.7.1
 pytesseract>=0.3.10
