@@ -65,16 +65,25 @@ def render_dashboard_kpi_row(evaluations: List[Dict[str, Any]]) -> None:
         avg_marks_str = "0.00 / 5"
         avg_pct_str = "0.0%"
 
-    cols = st.columns(6)
-    with cols[0]:
-        render_metric_card("Total Submissions", str(total_sub), "Uploaded answer sheets", "#4F46E5")
-    with cols[1]:
-        render_metric_card("Evaluations Completed", str(completed), "OCR + NLP graded", "#7C3AED")
-    with cols[2]:
-        render_metric_card("Average Marks", avg_marks_str, "Across all submissions", "#06B6D4")
-    with cols[3]:
-        render_metric_card("Average Score %", avg_pct_str, "Mean mastery score", "#10B981")
-    with cols[4]:
-        render_metric_card("Pending Reviews", str(pending), "Awaiting faculty action", "#F59E0B")
-    with cols[5]:
-        render_metric_card("Approved Evaluations", str(approved), "Finalized by faculty", "#16A34A")
+    cards = [
+        ("Total Submissions", str(total_sub), "Uploaded answer sheets", "#4F46E5"),
+        ("Evaluations Completed", str(completed), "OCR + NLP graded", "#7C3AED"),
+        ("Average Marks", avg_marks_str, "Across all submissions", "#06B6D4"),
+        ("Average Score %", avg_pct_str, "Mean mastery score", "#10B981"),
+        ("Pending Reviews", str(pending), "Awaiting faculty action", "#F59E0B"),
+        ("Approved Evaluations", str(approved), "Finalized by faculty", "#16A34A"),
+    ]
+
+    cards_html = "".join(
+        f"""
+        <div class="metric-card">
+            <div class="metric-card-accent" style="background-color: {accent};"></div>
+            <div class="metric-label">{label}</div>
+            <div class="metric-value">{val}</div>
+            <div class="metric-sub">{sub}</div>
+        </div>
+        """
+        for label, val, sub, accent in cards
+    )
+
+    st.markdown(f'<div class="kpi-grid">{cards_html}</div>', unsafe_allow_html=True)

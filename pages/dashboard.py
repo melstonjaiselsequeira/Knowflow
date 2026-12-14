@@ -36,7 +36,7 @@ def render_dashboard_page() -> None:
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
     # Quick Action Toolbar
-    act_c1, act_c2 = st.columns([1.5, 2.0])
+    act_c1, act_c2 = st.columns(2)
     with act_c1:
         if st.button("Evaluate New Answer Sheet", type="primary", icon=":material/add_circle:", width="stretch"):
             st.session_state["active_page"] = "Evaluate Assignment"

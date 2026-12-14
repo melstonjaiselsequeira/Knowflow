@@ -146,17 +146,42 @@ footer {
     white-space: nowrap;
 }
 
-/* KPI Metric Cards */
+/* KPI Metric Grid & Cards — uniform height and aligned baselines */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.85rem;
+    align-items: stretch;
+    width: 100%;
+}
+
+@media (max-width: 1180px) {
+    .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .metric-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
-    padding: 1.15rem 1.25rem;
+    padding: 1.05rem 1.1rem 1.05rem 1.25rem;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
     height: 100%;
+    min-height: 126px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     position: relative;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 .metric-card:hover {
@@ -173,26 +198,30 @@ footer {
 }
 
 .metric-label {
-    font-size: 0.76rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: #64748B;
-    margin-bottom: 0.4rem;
+    line-height: 1.3;
+    min-height: 2.6em;
+    margin-bottom: 0.35rem;
 }
 
 .metric-value {
-    font-size: 1.75rem;
+    font-size: 1.65rem;
     font-weight: 800;
     color: #0F172A;
     line-height: 1.15;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.3rem;
+    white-space: nowrap;
 }
 
 .metric-sub {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #475569;
     font-weight: 500;
+    line-height: 1.3;
 }
 
 /* Content Cards */
